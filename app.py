@@ -457,6 +457,11 @@ with st.sidebar:
     st.session_state.nav_page = selected_nav
 
     st.markdown("---")
+    st.markdown("""
+    <div style="font-size: 0.8rem; font-weight: 700; color: #287A50; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem;">
+        🎯 Product & Store Selector
+    </div>
+    """, unsafe_allow_html=True)
     
     stores = sorted(df["store_nbr"].unique().tolist())
     families = sorted(df["family"].unique().tolist())
@@ -465,6 +470,22 @@ with st.sidebar:
         st.session_state.sel_store = stores[0]
     if "sel_family" not in st.session_state:
         st.session_state.sel_family = families[0]
+
+    chosen_store = st.selectbox(
+        "Store Location",
+        options=stores,
+        index=stores.index(st.session_state.sel_store) if st.session_state.sel_store in stores else 0,
+        format_func=lambda s: f"Store {s}",
+        key="sidebar_store_picker",
+    )
+    chosen_family = st.selectbox(
+        "Product Category (Family)",
+        options=families,
+        index=families.index(st.session_state.sel_family) if st.session_state.sel_family in families else 0,
+        key="sidebar_family_picker",
+    )
+    st.session_state.sel_store = chosen_store
+    st.session_state.sel_family = chosen_family
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -663,6 +684,18 @@ if st.session_state.nav_page == "Home":
 elif st.session_state.nav_page == "Inventory & Risk":
     st.markdown('<div class="sw-page-title">Probabilistic Inventory Register & Tail-Risk Analytics</div>', unsafe_allow_html=True)
     st.markdown('<div class="sw-page-subtitle">Quantify tail stockout probabilities, expected shortage, and overstock exposure under probabilistic demand.</div>', unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div style="background-color: #FFFFFF; border: 1px solid #E4E9E2; border-radius: 10px; padding: 0.75rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <span style="color: #70796F;">Evaluating Product Category:</span> 
+            <strong>Store {sel_store}</strong> — <strong style="color: #287A50;">{sel_family}</strong>
+        </div>
+        <div style="color: #70796F; font-size: 0.82rem;">
+            Lead Time: <strong>{st.session_state.lead_time} Days</strong> | Review Cycle: <strong>{st.session_state.review_period} Days</strong>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     r1, r2, r3, r4 = st.columns(4)
     with r1:
@@ -1024,6 +1057,8 @@ elif st.session_state.nav_page == "Settings & API Microservice":
         if save_btn:
             st.session_state.sel_store = sel_st
             st.session_state.sel_family = sel_fm
+            st.session_state.sidebar_store_picker = sel_st
+            st.session_state.sidebar_family_picker = sel_fm
             st.success("Target store and category updated!")
             st.rerun()
 

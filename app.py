@@ -116,170 +116,245 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── StockWise Visual Design System (CSS) ───────────────────────────────────────
+# ── Enterprise Visual Design System (CSS) ───────────────────────────────────────
 st.markdown("""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
     /* Force Light Streamlit Top Header */
     header[data-testid="stHeader"] {
-        background-color: #F7F8F5 !important;
-        color: #202820 !important;
+        background-color: #F3F4F6 !important;
+        color: #172033 !important;
     }
     header[data-testid="stHeader"] svg,
     header[data-testid="stHeader"] button,
     header[data-testid="stHeader"] a {
-        color: #202820 !important;
-        fill: #202820 !important;
+        color: #172033 !important;
+        fill: #172033 !important;
     }
     
     /* Base theme background & text */
     .stApp {
-        background-color: #F7F8F5 !important;
-        color: #202820 !important;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #F3F4F6 !important;
+        color: #172033 !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     }
 
     /* Streamlit Main Markdown & Paragraphs default text color */
     .stApp p, .stApp span, .stApp label, .stApp div {
-        color: #202820;
+        color: #172033;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     
-    /* Top padding reduction */
+    /* Top padding & content container layout */
     .block-container {
         padding-top: 1.5rem !important;
         padding-bottom: 2.5rem !important;
-        max-width: 1180px;
+        max-width: 1240px !important;
     }
     
-    /* Sidebar container styling */
+    /* Fixed Vertical Sidebar Styling */
     [data-testid="stSidebar"] {
         background-color: #FFFFFF !important;
-        border-right: 1px solid #E4E9E2 !important;
+        border-right: 1px solid #E5E7EB !important;
+        box-shadow: 1px 0 3px rgba(0, 0, 0, 0.02) !important;
     }
     [data-testid="stSidebar"] * {
-        color: #202820 !important;
+        color: #172033 !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] caption {
-        color: #70796F !important;
+        color: #64748B !important;
     }
 
     /* Sidebar Radio Navigation Item Styling */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        color: #202820 !important;
-        font-weight: 500 !important;
-        padding: 0.35rem 0.5rem !important;
-        border-radius: 6px !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background-color: #F0F4EF !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] [data-checked="true"] {
-        color: #287A50 !important;
-        font-weight: 700 !important;
-    }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
-        gap: 0.15rem !important;
+        gap: 0.25rem !important;
     }
 
-    /* Clean Cards */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        background-color: transparent !important;
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
+        padding: 0.55rem 0.85rem !important;
+        margin: 0 !important;
+        cursor: pointer !important;
+        transition: all 0.15s ease-in-out !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    /* Hide the circular radio indicator */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
+        display: none !important;
+    }
+
+    /* Default inactive nav text */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label p,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label span,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label div {
+        color: #475569 !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+    }
+
+    /* Hover nav item */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+        background-color: #F8FAFC !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover p,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover span {
+        color: #172033 !important;
+    }
+
+    /* Active navigation item: light blue background and blue text */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked),
+    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"],
+    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] {
+        background-color: #EFF6FF !important;
+        border: 1px solid #DBEAFE !important;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) span,
+    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] p,
+    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] span,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] p,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] span {
+        color: #3478F6 !important;
+        font-weight: 600 !important;
+    }
+
+    /* Clean Enterprise Cards */
     .sw-card {
         background-color: #FFFFFF;
-        border: 1px solid #E4E9E2;
-        border-radius: 14px;
-        padding: 1.25rem 1.4rem;
-        box-shadow: 0 1px 3px rgba(32, 40, 32, 0.04);
-        margin-bottom: 1rem;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        margin-bottom: 1.25rem;
     }
     
     .sw-card-highlight {
         background-color: #FFFFFF;
-        border: 1px solid #CDE2D3;
-        border-left: 5px solid #287A50;
-        border-radius: 14px;
-        padding: 1.4rem 1.6rem;
-        box-shadow: 0 2px 6px rgba(40, 122, 80, 0.06);
-        margin-bottom: 1.2rem;
+        border: 1px solid #E5E7EB;
+        border-left: 4px solid #3478F6;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 2px 5px rgba(52, 120, 246, 0.05);
+        margin-bottom: 1.25rem;
     }
     
     .sw-card-warning {
         background-color: #FFFFFF;
-        border: 1px solid #F3E0C4;
-        border-left: 5px solid #D99024;
-        border-radius: 14px;
-        padding: 1.4rem 1.6rem;
-        box-shadow: 0 2px 6px rgba(217, 144, 36, 0.06);
-        margin-bottom: 1.2rem;
+        border: 1px solid #E5E7EB;
+        border-left: 4px solid #E6A23C;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 2px 5px rgba(230, 162, 60, 0.05);
+        margin-bottom: 1.25rem;
     }
 
-    /* Metric Boxes */
+    .sw-action-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #3478F6;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 0.35rem;
+    }
+    .sw-action-main {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #172033;
+        margin-bottom: 0.4rem;
+        line-height: 1.25;
+    }
+    .sw-action-desc {
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    /* Metric Boxes (KPI cards) */
     .sw-metric-box {
         background-color: #FFFFFF;
-        border: 1px solid #E4E9E2;
-        border-radius: 12px;
-        padding: 1.1rem 1.25rem;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 1.15rem 1.25rem;
         height: 100%;
-        box-shadow: 0 1px 2px rgba(32, 40, 32, 0.03);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sw-metric-box:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     }
     .sw-metric-label {
         font-size: 0.75rem;
-        font-weight: 700;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #70796F;
-        margin-bottom: 0.35rem;
+        color: #64748B;
+        margin-bottom: 0.4rem;
     }
     .sw-metric-val {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: #202820;
+        font-size: 1.95rem;
+        font-weight: 700;
+        color: #172033;
         line-height: 1.15;
+        letter-spacing: -0.02em;
     }
     .sw-metric-sub {
         font-size: 0.8rem;
-        color: #70796F;
-        margin-top: 0.35rem;
+        color: #64748B;
+        margin-top: 0.4rem;
+        line-height: 1.35;
     }
 
-    /* Badges */
+    /* Status Badges */
     .sw-badge-green {
         display: inline-block;
-        background-color: #EBF5EE;
-        color: #287A50;
-        border: 1px solid #CDE2D3;
+        background-color: #ECFDF5;
+        color: #20A477;
+        border: 1px solid #A7F3D0;
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 600;
         padding: 0.2rem 0.55rem;
         border-radius: 6px;
         text-transform: uppercase;
     }
     .sw-badge-orange {
         display: inline-block;
-        background-color: #FDF4E7;
-        color: #B87214;
-        border: 1px solid #F3E0C4;
+        background-color: #FFFBEB;
+        color: #E6A23C;
+        border: 1px solid #FDE68A;
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 600;
         padding: 0.2rem 0.55rem;
         border-radius: 6px;
         text-transform: uppercase;
     }
     .sw-badge-red {
         display: inline-block;
-        background-color: #FDF2F2;
-        color: #D94F45;
-        border: 1px solid #F8D7D5;
+        background-color: #FEF2F2;
+        color: #E45B63;
+        border: 1px solid #FECACA;
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 600;
         padding: 0.2rem 0.55rem;
         border-radius: 6px;
         text-transform: uppercase;
     }
     .sw-badge-blue {
         display: inline-block;
-        background-color: #EDF2FD;
-        color: #2B57B0;
-        border: 1px solid #CDDBF8;
+        background-color: #EFF6FF;
+        color: #3478F6;
+        border: 1px solid #BFDBFE;
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 600;
         padding: 0.2rem 0.55rem;
         border-radius: 6px;
         text-transform: uppercase;
@@ -287,35 +362,111 @@ st.markdown("""
 
     /* Buttons */
     .stButton > button[kind="primary"] {
-        background-color: #287A50 !important;
-        border-color: #287A50 !important;
+        background-color: #3478F6 !important;
+        border-color: #3478F6 !important;
         color: #FFFFFF !important;
         font-weight: 600 !important;
+        font-size: 0.875rem !important;
         border-radius: 8px !important;
-        padding: 0.45rem 1rem !important;
+        padding: 0.5rem 1.1rem !important;
+        box-shadow: 0 1px 2px rgba(52, 120, 246, 0.2) !important;
+        transition: all 0.15s ease-in-out !important;
     }
     .stButton > button[kind="primary"]:hover {
-        background-color: #206240 !important;
-        border-color: #206240 !important;
-        color: #FFFFFF !important;
+        background-color: #2563EB !important;
+        border-color: #2563EB !important;
+        box-shadow: 0 2px 4px rgba(52, 120, 246, 0.3) !important;
+    }
+    .stButton > button:not([kind="primary"]) {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        color: #172033 !important;
+        font-weight: 500 !important;
+        font-size: 0.875rem !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 1.1rem !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+        transition: all 0.15s ease-in-out !important;
+    }
+    .stButton > button:not([kind="primary"]):hover {
+        background-color: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #0F172A !important;
+    }
+
+    /* Input Fields & Forms */
+    .stTextInput > div > div > input,
+    .stNumberInput > div > div > input,
+    .stSelectbox > div > div {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 8px !important;
+        color: #172033 !important;
+        font-size: 0.875rem !important;
+    }
+    .stTextInput > div > div > input:focus,
+    .stNumberInput > div > div > input:focus,
+    .stSelectbox > div > div:focus-within {
+        border-color: #3478F6 !important;
+        box-shadow: 0 0 0 2px rgba(52, 120, 246, 0.15) !important;
+    }
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        background-color: transparent !important;
+        border-bottom: 1px solid #E5E7EB !important;
+        gap: 0.5rem !important;
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: #64748B !important;
+        font-weight: 500 !important;
+        font-size: 0.875rem !important;
+        padding: 0.5rem 1rem !important;
+        border: none !important;
+        border-radius: 6px 6px 0 0 !important;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #3478F6 !important;
+        font-weight: 600 !important;
+        border-bottom: 2px solid #3478F6 !important;
+        background-color: transparent !important;
+    }
+
+    /* Expander */
+    .streamlit-expanderHeader {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        color: #172033 !important;
+    }
+
+    /* Dataframe containers */
+    [data-testid="stDataFrame"] {
+        border: 1px solid #E5E7EB !important;
+        border-radius: 10px !important;
+        background-color: #FFFFFF !important;
     }
     
     /* Headings hierarchy */
     h1, h2, h3, h4, h5, h6 {
-        color: #202820 !important;
+        color: #172033 !important;
         font-weight: 700 !important;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     }
     .sw-page-title {
-        font-size: 1.75rem;
+        font-size: 1.65rem;
         font-weight: 700;
-        color: #202820 !important;
-        margin-bottom: 0.2rem;
+        color: #172033 !important;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25rem;
     }
     .sw-page-subtitle {
-        font-size: 0.95rem;
-        color: #70796F !important;
-        margin-bottom: 1.3rem;
+        font-size: 0.9rem;
+        color: #64748B !important;
+        margin-bottom: 1.25rem;
+        line-height: 1.45;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -419,9 +570,18 @@ if "supplier_name" not in st.session_state:
 
 with st.sidebar:
     st.markdown("""
-    <div style="padding: 0.4rem 0 0.8rem 0;">
-        <div style="font-size: 1.25rem; font-weight: 800; color: #287A50; letter-spacing: -0.02em; line-height: 1.25;">🛒 AI-Based Retail Demand Forecasting</div>
-        <div style="font-size: 0.8rem; color: #70796F; font-weight: 500; margin-top: 0.2rem;">Inventory Intelligence & XAI Decision Platform</div>
+    <div style="padding: 0.5rem 0 1rem 0;">
+        <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem;">
+            <div style="background-color: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                🛒
+            </div>
+            <div style="font-size: 1.05rem; font-weight: 700; color: #172033; letter-spacing: -0.02em; line-height: 1.25;">
+                Retail Demand AI
+            </div>
+        </div>
+        <div style="font-size: 0.78rem; color: #64748B; font-weight: 500; padding-left: 2px;">
+            Inventory Intelligence & Decision Platform
+        </div>
     </div>
     """, unsafe_allow_html=True)
     
@@ -458,7 +618,7 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown("""
-    <div style="font-size: 0.8rem; font-weight: 700; color: #287A50; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem;">
+    <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem;">
         🎯 Product & Store Selector
     </div>
     """, unsafe_allow_html=True)
@@ -548,13 +708,13 @@ if st.session_state.nav_page == "Home":
     st.markdown('<div class="sw-page-subtitle">Real-time stock posture, tail stockout probabilities, upcoming demand, and procurement action items.</div>', unsafe_allow_html=True)
 
     st.markdown(f"""
-    <div style="background-color: #FFFFFF; border: 1px solid #E4E9E2; border-radius: 10px; padding: 0.75rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between;">
+    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
         <div>
-            <span style="color: #70796F;">Active selection:</span> 
-            <strong>Store {sel_store}</strong> — <strong>{sel_family}</strong>
+            <span style="color: #64748B;">Active Selection:</span> 
+            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
         </div>
-        <div style="color: #70796F; font-size: 0.82rem;">
-            Protection Horizon: <strong>{prob_res.protection_horizon_H} Days</strong> (Review: {st.session_state.review_period}d + Lead: {st.session_state.lead_time}d)
+        <div style="color: #64748B; font-size: 0.82rem;">
+            Protection Horizon: <strong style="color: #172033;">{prob_res.protection_horizon_H} Days</strong> (Review: {st.session_state.review_period}d + Lead: {st.session_state.lead_time}d)
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -570,7 +730,7 @@ if st.session_state.nav_page == "Home":
                 <div class="sw-metric-label">Recommended Order</div>
                 {status_badge}
             </div>
-            <div class="sw-metric-val">{prob_res.recommended_order_quantity:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val">{prob_res.recommended_order_quantity:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">Target S = {prob_res.target_level_S:.0f} (Reorder pt s = {prob_res.reorder_point_s:.0f})</div>
         </div>
         """, unsafe_allow_html=True)
@@ -579,21 +739,22 @@ if st.session_state.nav_page == "Home":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Current Stock on Hand</div>
-            <div class="sw-metric-val">{st.session_state.on_hand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val">{st.session_state.on_hand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">Physical warehouse & shelf inventory</div>
         </div>
         """, unsafe_allow_html=True)
 
     with c3:
         risk_badge = '<span class="sw-badge-red">Elevated</span>' if prob_res.stockout_probability_pct > 20 else '<span class="sw-badge-green">Low</span>'
+        risk_color = '#E45B63' if prob_res.stockout_probability_pct > 20 else '#20A477'
         st.markdown(f"""
         <div class="sw-metric-box">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div class="sw-metric-label">Tail Stockout Risk</div>
                 {risk_badge}
             </div>
-            <div class="sw-metric-val">{prob_res.stockout_probability_pct:.1f}%</div>
-            <div class="sw-metric-sub">Expected Fill Rate: <strong>{prob_res.expected_fill_rate_pct:.1f}%</strong></div>
+            <div class="sw-metric-val" style="color: {risk_color};">{prob_res.stockout_probability_pct:.1f}%</div>
+            <div class="sw-metric-sub">Expected Fill Rate: <strong style="color: #172033;">{prob_res.expected_fill_rate_pct:.1f}%</strong></div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -601,14 +762,14 @@ if st.session_state.nav_page == "Home":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">7-Day Projected Sales</div>
-            <div class="sw-metric-val">~{seven_day_demand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val">~{seven_day_demand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">LightGBM Q50 median demand</div>
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    action_card_class = "sw-card-highlight" if prob_res.recommended_order_quantity > 0 else "sw-card-highlight"
+    action_card_class = "sw-card-highlight"
     action_title = "PROCUREMENT DECISION ADVICE"
     action_headline = prob_res.risk_urgency_tier
     action_desc = prob_res.detailed_explanation
@@ -645,13 +806,13 @@ if st.session_state.nav_page == "Home":
         y=hist_tail["sales"],
         mode="lines",
         name="Observed Store Sales",
-        line=dict(color="#287A50", width=2.2),
+        line=dict(color="#20A477", width=2.2),
     ))
     fig_prev.add_trace(go.Scatter(
         x=pd.concat([fc_preview["date"], fc_preview["date"][::-1]]),
         y=pd.concat([fc_preview["pred_q90"], fc_preview["pred_q10"][::-1]]),
         fill="toself",
-        fillcolor="rgba(79, 107, 237, 0.12)",
+        fillcolor="rgba(52, 120, 246, 0.10)",
         line=dict(color="rgba(0,0,0,0)"),
         name="80% Prediction Interval [Q10, Q90]",
         hoverinfo="skip",
@@ -661,8 +822,8 @@ if st.session_state.nav_page == "Home":
         y=fc_preview["pred_q50"],
         mode="lines+markers",
         name="Median Forecast (Q50)",
-        line=dict(color="#4F6BED", width=2.5),
-        marker=dict(size=6, color="#4F6BED"),
+        line=dict(color="#3478F6", width=2.5),
+        marker=dict(size=6, color="#3478F6"),
     ))
     fig_prev.update_layout(
         paper_bgcolor="#FFFFFF",
@@ -670,9 +831,10 @@ if st.session_state.nav_page == "Home":
         margin=dict(l=10, r=10, t=10, b=10),
         height=320,
         hovermode="x unified",
-        xaxis=dict(showgrid=True, gridcolor="#F0F2ED", zeroline=False),
-        yaxis=dict(showgrid=True, gridcolor="#F0F2ED", zeroline=False, title="Daily Units"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        font=dict(family="Inter, sans-serif", color="#64748B"),
+        xaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, tickfont=dict(color="#64748B", size=11)),
+        yaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Daily Units", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color="#475569", size=11)),
     )
     st.plotly_chart(fig_prev, use_container_width=True)
 
@@ -686,13 +848,13 @@ elif st.session_state.nav_page == "Inventory & Risk":
     st.markdown('<div class="sw-page-subtitle">Quantify tail stockout probabilities, expected shortage, and overstock exposure under probabilistic demand.</div>', unsafe_allow_html=True)
 
     st.markdown(f"""
-    <div style="background-color: #FFFFFF; border: 1px solid #E4E9E2; border-radius: 10px; padding: 0.75rem 1.1rem; margin-bottom: 1.25rem; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between;">
+    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
         <div>
-            <span style="color: #70796F;">Evaluating Product Category:</span> 
-            <strong>Store {sel_store}</strong> — <strong style="color: #287A50;">{sel_family}</strong>
+            <span style="color: #64748B;">Evaluating Product Category:</span> 
+            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
         </div>
-        <div style="color: #70796F; font-size: 0.82rem;">
-            Lead Time: <strong>{st.session_state.lead_time} Days</strong> | Review Cycle: <strong>{st.session_state.review_period} Days</strong>
+        <div style="color: #64748B; font-size: 0.82rem;">
+            Lead Time: <strong style="color: #172033;">{st.session_state.lead_time} Days</strong> | Review Cycle: <strong style="color: #172033;">{st.session_state.review_period} Days</strong>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -702,7 +864,7 @@ elif st.session_state.nav_page == "Inventory & Risk":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Stockout Probability</div>
-            <div class="sw-metric-val" style="color: {'#D94F45' if prob_res.stockout_probability_pct > 20 else '#287A50'};">{prob_res.stockout_probability_pct:.1f}%</div>
+            <div class="sw-metric-val" style="color: {'#E45B63' if prob_res.stockout_probability_pct > 20 else '#20A477'};">{prob_res.stockout_probability_pct:.1f}%</div>
             <div class="sw-metric-sub">P(Demand > Net Position)</div>
         </div>
         """, unsafe_allow_html=True)
@@ -718,7 +880,7 @@ elif st.session_state.nav_page == "Inventory & Risk":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Dynamic Reorder Point (s)</div>
-            <div class="sw-metric-val">{prob_res.reorder_point_s:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val">{prob_res.reorder_point_s:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">Lead time demand + buffer</div>
         </div>
         """, unsafe_allow_html=True)
@@ -726,7 +888,7 @@ elif st.session_state.nav_page == "Inventory & Risk":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Target Level (S)</div>
-            <div class="sw-metric-val" style="color: #287A50;">{prob_res.target_level_S:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val" style="color: #3478F6;">{prob_res.target_level_S:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">Horizon demand + Safety stock ({prob_res.safety_stock}u)</div>
         </div>
         """, unsafe_allow_html=True)
@@ -805,16 +967,16 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
                 <div class="sw-action-title">ALGORITHMIC REORDER RECOMMENDATION FOR {sel_family}</div>
-                <div style="font-size: 2.6rem; font-weight: 800; color: #287A50; line-height: 1.1;">
-                    {order_qty:,.0f} <span style="font-size: 1.25rem; font-weight: 500; color: #70796F;">units</span>
+                <div style="font-size: 2.5rem; font-weight: 700; color: #3478F6; line-height: 1.1; letter-spacing: -0.02em;">
+                    {order_qty:,.0f} <span style="font-size: 1.15rem; font-weight: 500; color: #64748B;">units</span>
                 </div>
             </div>
-            <span class="sw-badge-green" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">
+            <span class="{'sw-badge-green' if order_qty > 0 else 'sw-badge-blue'}" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">
                 { 'PO Recommended' if order_qty > 0 else 'Stock Adequate' }
             </span>
         </div>
-        <div style="font-size: 0.95rem; color: #485247; margin-top: 0.8rem; line-height: 1.5;">
-            Dynamic Reorder Point <em>s</em> = <strong>{prob_res.reorder_point_s:.0f} units</strong>. Target level <em>S</em> = <strong>{prob_res.target_level_S:.0f} units</strong>. Current position is <strong>{prob_res.net_inventory_position:.0f} units</strong>.
+        <div style="font-size: 0.92rem; color: #475569; margin-top: 0.8rem; line-height: 1.5;">
+            Dynamic Reorder Point <em>s</em> = <strong style="color: #172033;">{prob_res.reorder_point_s:.0f} units</strong>. Target level <em>S</em> = <strong style="color: #172033;">{prob_res.target_level_S:.0f} units</strong>. Current position is <strong style="color: #172033;">{prob_res.net_inventory_position:.0f} units</strong>.
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -856,7 +1018,7 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Cases Ordered</div>
-            <div class="sw-metric-val">{po_item.cases_ordered:,} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">cases</span></div>
+            <div class="sw-metric-val">{po_item.cases_ordered:,} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">cases</span></div>
             <div class="sw-metric-sub">{pack_size} units per case</div>
         </div>
         """, unsafe_allow_html=True)
@@ -864,7 +1026,7 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Final Units Transmitted</div>
-            <div class="sw-metric-val">{po_item.rounded_units:,} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">units</span></div>
+            <div class="sw-metric-val">{po_item.rounded_units:,} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
             <div class="sw-metric-sub">MOQ: {moq} units enforced</div>
         </div>
         """, unsafe_allow_html=True)
@@ -880,7 +1042,7 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
         st.markdown(f"""
         <div class="sw-metric-box">
             <div class="sw-metric-label">Expected Delivery ETA</div>
-            <div class="sw-metric-val" style="font-size: 1.4rem; color: #287A50;">{po_item.expected_delivery_date}</div>
+            <div class="sw-metric-val" style="font-size: 1.4rem; color: #3478F6;">{po_item.expected_delivery_date}</div>
             <div class="sw-metric-sub">{st.session_state.lead_time} days supplier lead time</div>
         </div>
         """, unsafe_allow_html=True)
@@ -946,7 +1108,7 @@ elif st.session_state.nav_page == "Custom Store Upload":
                 st.markdown(f"""
                 <div class="sw-metric-box">
                     <div class="sw-metric-label">Timeline Span</div>
-                    <div class="sw-metric-val">{report.total_days} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">days</span></div>
+                    <div class="sw-metric-val">{report.total_days} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">days</span></div>
                     <div class="sw-metric-sub">{report.min_date} to {report.max_date}</div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -954,7 +1116,7 @@ elif st.session_state.nav_page == "Custom Store Upload":
                 st.markdown(f"""
                 <div class="sw-metric-box">
                     <div class="sw-metric-label">Categories / Stores</div>
-                    <div class="sw-metric-val">{report.family_count} <span style="font-size: 0.9rem; font-weight: 500; color: #70796F;">items</span></div>
+                    <div class="sw-metric-val">{report.family_count} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">items</span></div>
                     <div class="sw-metric-sub">Across {report.store_count} store location(s)</div>
                 </div>
                 """, unsafe_allow_html=True)
@@ -997,13 +1159,13 @@ elif st.session_state.nav_page == "Sales Trends":
         y=hist_view["sales"],
         mode="lines",
         name="Observed Store Sales",
-        line=dict(color="#287A50", width=2.2),
+        line=dict(color="#20A477", width=2.2),
     ))
     fig_trends.add_trace(go.Scatter(
         x=pd.concat([fc_df["date"][:7], fc_df["date"][:7][::-1]]),
         y=pd.concat([fc_df["pred_q90"][:7], fc_df["pred_q10"][:7][::-1]]),
         fill="toself",
-        fillcolor="rgba(79, 107, 237, 0.12)",
+        fillcolor="rgba(52, 120, 246, 0.10)",
         line=dict(color="rgba(0,0,0,0)"),
         name="80% Prediction Interval [Q10, Q90]",
         hoverinfo="skip",
@@ -1013,8 +1175,8 @@ elif st.session_state.nav_page == "Sales Trends":
         y=fc_df["pred_q50"][:7],
         mode="lines+markers",
         name="Median Forecast (Q50)",
-        line=dict(color="#4F6BED", width=2.6),
-        marker=dict(size=6, color="#4F6BED"),
+        line=dict(color="#3478F6", width=2.6),
+        marker=dict(size=6, color="#3478F6"),
     ))
 
     fig_trends.update_layout(
@@ -1023,9 +1185,10 @@ elif st.session_state.nav_page == "Sales Trends":
         margin=dict(l=10, r=10, t=10, b=10),
         height=380,
         hovermode="x unified",
-        xaxis=dict(showgrid=True, gridcolor="#F0F2ED", zeroline=False, title="Date"),
-        yaxis=dict(showgrid=True, gridcolor="#F0F2ED", zeroline=False, title="Units Sold"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        font=dict(family="Inter, sans-serif", color="#64748B"),
+        xaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Date", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
+        yaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Units Sold", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color="#475569", size=11)),
     )
     st.plotly_chart(fig_trends, use_container_width=True)
 

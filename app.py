@@ -447,7 +447,146 @@ st.markdown("""
         border-radius: 10px !important;
         background-color: #FFFFFF !important;
     }
-    
+
+    /* Download buttons */
+    [data-testid="stDownloadButton"] > button {
+        background-color: #3478F6 !important;
+        border-color: #3478F6 !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        font-size: 0.875rem !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 1.1rem !important;
+        box-shadow: 0 1px 2px rgba(52, 120, 246, 0.2) !important;
+        transition: all 0.15s ease-in-out !important;
+    }
+    [data-testid="stDownloadButton"] > button:hover {
+        background-color: #2563EB !important;
+        border-color: #2563EB !important;
+    }
+
+    /* File uploader */
+    [data-testid="stFileUploader"] {
+        background-color: #FFFFFF !important;
+        border: 2px dashed #DBEAFE !important;
+        border-radius: 10px !important;
+        padding: 1rem !important;
+    }
+    [data-testid="stFileUploader"]:hover {
+        border-color: #3478F6 !important;
+        background-color: #EFF6FF !important;
+    }
+
+    /* Alert / Info / Warning / Success boxes */
+    [data-testid="stAlert"] {
+        border-radius: 8px !important;
+        font-size: 0.875rem !important;
+    }
+    [data-testid="stAlert"][data-baseweb="notification"] {
+        border-left-width: 4px !important;
+    }
+    .stSuccess {
+        background-color: #ECFDF5 !important;
+        border-left: 4px solid #20A477 !important;
+        border-radius: 8px !important;
+        color: #065F46 !important;
+    }
+    .stInfo {
+        background-color: #EFF6FF !important;
+        border-left: 4px solid #3478F6 !important;
+        border-radius: 8px !important;
+        color: #1E40AF !important;
+    }
+    .stWarning {
+        background-color: #FFFBEB !important;
+        border-left: 4px solid #E6A23C !important;
+        border-radius: 8px !important;
+        color: #92400E !important;
+    }
+    .stError {
+        background-color: #FEF2F2 !important;
+        border-left: 4px solid #E45B63 !important;
+        border-radius: 8px !important;
+        color: #991B1B !important;
+    }
+
+    /* Slider */
+    [data-testid="stSlider"] [data-testid="stThumbValue"],
+    [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
+        background-color: #3478F6 !important;
+        border-color: #3478F6 !important;
+    }
+    [data-testid="stSlider"] [data-baseweb="slider"] div[role="progressbar"] {
+        background-color: #3478F6 !important;
+    }
+
+    /* Select slider active fill */
+    [data-testid="stSelectSlider"] [data-baseweb="slider"] div[data-testid="stSlider"] {
+        background-color: #3478F6 !important;
+    }
+
+    /* Section dividers */
+    hr {
+        border-color: #E5E7EB !important;
+        margin: 1.25rem 0 !important;
+    }
+
+    /* Caption text */
+    .stCaption, [data-testid="stCaptionContainer"] {
+        color: #64748B !important;
+        font-size: 0.82rem !important;
+    }
+
+    /* Spinner */
+    [data-testid="stSpinner"] p {
+        color: #3478F6 !important;
+    }
+
+    /* Code blocks */
+    .stCodeBlock {
+        background-color: #F8FAFC !important;
+        border: 1px solid #E5E7EB !important;
+        border-radius: 8px !important;
+    }
+
+    /* Markdown table */
+    table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        font-size: 0.875rem !important;
+    }
+    thead tr {
+        background-color: #F8FAFC !important;
+        border-bottom: 2px solid #E5E7EB !important;
+    }
+    thead th {
+        font-weight: 600 !important;
+        color: #475569 !important;
+        padding: 0.6rem 0.85rem !important;
+        text-align: left !important;
+    }
+    tbody tr {
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+    tbody tr:hover {
+        background-color: #F8FAFC !important;
+    }
+    tbody td {
+        padding: 0.55rem 0.85rem !important;
+        color: #172033 !important;
+    }
+
+    /* Sidebar bottom version tag */
+    .sw-sidebar-footer {
+        font-size: 0.72rem;
+        color: #94A3B8;
+        text-align: center;
+        padding: 0.5rem 0;
+        letter-spacing: 0.03em;
+        border-top: 1px solid #F1F5F9;
+        margin-top: 1rem;
+    }
+
     /* Headings hierarchy */
     h1, h2, h3, h4, h5, h6 {
         color: #172033 !important;
@@ -468,6 +607,26 @@ st.markdown("""
         margin-bottom: 1.25rem;
         line-height: 1.45;
     }
+
+    /* Section header utility */
+    .sw-section-header {
+        font-size: 1.0rem;
+        font-weight: 700;
+        color: #172033;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    /* Metric trend indicator */
+    .sw-trend-up { color: #E45B63 !important; font-size: 0.8rem; font-weight: 600; }
+    .sw-trend-ok { color: #20A477 !important; font-size: 0.8rem; font-weight: 600; }
+    .sw-trend-neutral { color: #64748B !important; font-size: 0.8rem; }
+
+    /* Spinner & loading */
+    .stSpinner { color: #3478F6 !important; }
+    
 </style>
 """, unsafe_allow_html=True)
 
@@ -646,6 +805,15 @@ with st.sidebar:
     )
     st.session_state.sel_store = chosen_store
     st.session_state.sel_family = chosen_family
+
+    # Sidebar footer version tag
+    st.markdown("---")
+    st.markdown("""
+    <div class="sw-sidebar-footer">
+        AI Retail Demand v3.0 · Research Edition<br>
+        LightGBM · XGBoost · CatBoost · CQR
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1150,6 +1318,18 @@ elif st.session_state.nav_page == "Sales Trends":
     st.markdown('<div class="sw-page-title">Sales Trends & Historical Volume</div>', unsafe_allow_html=True)
     st.markdown('<div class="sw-page-subtitle">Analyze historical demand patterns and upcoming multi-day forecasts.</div>', unsafe_allow_html=True)
 
+    st.markdown(f"""
+    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+        <div>
+            <span style="color: #64748B;">Viewing:</span>
+            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
+        </div>
+        <div style="color: #64748B; font-size: 0.82rem;">
+            Last <strong style="color: #172033;">60 days</strong> observed + <strong style="color: #3478F6;">7-day</strong> AI forecast
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     series_df = df[(df["store_nbr"] == sel_store) & (df["family"] == sel_family)].sort_values("date")
     hist_view = series_df.tail(60)
 
@@ -1201,6 +1381,19 @@ elif st.session_state.nav_page == "Settings & API Microservice":
     st.markdown('<div class="sw-page-title">Settings & REST API Integration</div>', unsafe_allow_html=True)
     st.markdown('<div class="sw-page-subtitle">Configure application settings and integrate with external ERP/POS systems via FastAPI.</div>', unsafe_allow_html=True)
 
+    # Current selection info banner
+    st.markdown(f"""
+    <div style="background-color: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(52, 120, 246, 0.05);">
+        <div>
+            <span style="color: #3478F6; font-weight: 600;">ℹ️ Current Active Selection:</span>
+            <strong style="color: #172033; margin-left: 0.4rem;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
+        </div>
+        <div style="color: #64748B; font-size: 0.82rem;">
+            Use dropdowns below to change the active store &amp; product
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     with st.form("settings_form"):
         col_c1, col_c2 = st.columns(2)
         with col_c1:
@@ -1222,7 +1415,7 @@ elif st.session_state.nav_page == "Settings & API Microservice":
             st.session_state.sel_family = sel_fm
             st.session_state.sidebar_store_picker = sel_st
             st.session_state.sidebar_family_picker = sel_fm
-            st.success("Target store and category updated!")
+            st.success("✅ Target store and category updated!")
             st.rerun()
 
     st.markdown("---")

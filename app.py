@@ -466,30 +466,6 @@ with st.sidebar:
     if "sel_family" not in st.session_state:
         st.session_state.sel_family = families[0]
 
-    st.markdown(f"""
-    <div style="background-color: #F7F8F5; border: 1px solid #E4E9E2; border-radius: 8px; padding: 0.7rem 0.85rem; margin-top: 0.5rem;">
-        <div style="font-size: 0.72rem; font-weight: 700; color: #70796F; text-transform: uppercase; letter-spacing: 0.04em;">Active Category</div>
-        <div style="font-size: 0.92rem; font-weight: 700; color: #202820; margin-top: 0.15rem;">Store {st.session_state.sel_store} · {st.session_state.sel_family}</div>
-        <div style="font-size: 0.75rem; color: #70796F; margin-top: 0.1rem;">Timeline: {meta['date_min']} to {meta['date_max']}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    # Real data badge
-    st.markdown("""
-    <div style="background:#E6F4EE; border:1px solid #287A50; border-radius:8px; padding:0.55rem 0.8rem; margin-bottom:0.5rem;">
-        <div style="font-size:0.72rem; font-weight:700; color:#287A50; text-transform:uppercase; letter-spacing:0.04em;">✅ Real Dataset Active</div>
-        <div style="font-size:0.76rem; color:#202820; margin-top:0.1rem;">Corporación Favorita · 46 Stores · 22 Families</div>
-        <div style="font-size:0.72rem; color:#287A50; margin-top:0.1rem;">LightGBM + XGBoost + CatBoost trained</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(
-        "<div style='font-size: 0.75rem; color: #70796F; text-align: center; font-weight: 500;'>Retail Demand AI v3.0 · Research Edition</div>",
-        unsafe_allow_html=True,
-    )
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Shared Computations (Forecast, Probabilistic Inventory, and Risk Engine)

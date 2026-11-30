@@ -377,7 +377,9 @@ df, meta, data_source = get_data()
 # Session State Initialization
 # ══════════════════════════════════════════════════════════════════════════════
 
-if "nav_page" not in st.session_state:
+if "nav_page" not in st.session_state or st.session_state.nav_page not in [
+    "Home", "Inventory & Risk", "Order Suggestions & PO", "Custom Store Upload", "Sales Trends", "Settings & API Microservice"
+]:
     st.session_state.nav_page = "Home"
 
 if "on_hand" not in st.session_state:
@@ -429,12 +431,8 @@ with st.sidebar:
         "Home",
         "Inventory & Risk",
         "Order Suggestions & PO",
-        "ABC-XYZ Segmentation",
-        "Policy Simulator",
-        "Model Drift & Monitor",
         "Custom Store Upload",
         "Sales Trends",
-        "Advanced Analytics",
         "Settings & API Microservice",
     ]
     
@@ -443,12 +441,8 @@ with st.sidebar:
             "Home": "🏠 Home",
             "Inventory & Risk": "📦 Inventory & Risk",
             "Order Suggestions & PO": "📋 Order Suggestions & PO",
-            "ABC-XYZ Segmentation": "📊 ABC-XYZ Segmentation",
-            "Policy Simulator": "⚡ Policy Simulator",
-            "Model Drift & Monitor": "🛡️ Model Drift & Monitor",
             "Custom Store Upload": "📂 Custom Store Upload",
             "Sales Trends": "📈 Sales Trends",
-            "Advanced Analytics": "🔬 Advanced Analytics",
             "Settings & API Microservice": "⚙️ Settings & REST API",
         }
         return icons.get(opt, opt)
@@ -630,18 +624,14 @@ if st.session_state.nav_page == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    btn_col1, btn_col2, btn_col3, _ = st.columns([2, 2, 2, 2])
+    btn_col1, btn_col2, _ = st.columns([2, 2, 4])
     with btn_col1:
         if st.button("Generate Purchase Order (PO) →", type="primary", use_container_width=True):
             st.session_state.nav_page = "Order Suggestions & PO"
             st.rerun()
     with btn_col2:
-        if st.button("Explore ABC-XYZ Matrix →", use_container_width=True):
-            st.session_state.nav_page = "ABC-XYZ Segmentation"
-            st.rerun()
-    with btn_col3:
-        if st.button("Check Model Drift Status →", use_container_width=True):
-            st.session_state.nav_page = "Model Drift & Monitor"
+        if st.button("View Detailed Inventory & Risk →", use_container_width=True):
+            st.session_state.nav_page = "Inventory & Risk"
             st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -914,211 +904,7 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 4: ABC-XYZ Portfolio Segmentation Matrix (NEW)
-# ══════════════════════════════════════════════════════════════════════════════
-
-elif st.session_state.nav_page == "ABC-XYZ Segmentation":
-    st.markdown('<div class="sw-page-title">ABC-XYZ Product Portfolio Segmentation</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">9-Box classification mapping sales volume velocity (ABC) against demand volatility (XYZ) to drive differentiated replenishment strategies.</div>', unsafe_allow_html=True)
-
-    seg_df = classify_abc_xyz(df, store_nbr=sel_store)
-    grid_summary = generate_segmentation_matrix_summary(seg_df)
-
-    st.markdown("### 3×3 Portfolio Classification Grid")
-    st.dataframe(grid_summary, use_container_width=True)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### Portfolio Volatility Scatter (Volume Share % vs. Demand CV)")
-    
-    fig_seg = go.Figure()
-
-    colors_map = {
-        "AX": "#287A50", "AY": "#4F6BED", "AZ": "#D94F45",
-        "BX": "#63A375", "BY": "#7B92F2", "BZ": "#E27B73",
-        "CX": "#9BC4A7", "CY": "#A6B6F7", "CZ": "#EAA7A2",
-    }
-
-    for segment_name, group in seg_df.groupby("segment"):
-        fig_seg.add_trace(go.Scatter(
-            x=group["cum_share"] * 100.0,
-            y=group["cv"],
-            mode="markers+text",
-            text=group["family"],
-            textposition="top center",
-            name=f"Segment {segment_name}",
-            marker=dict(
-                size=14,
-                color=colors_map.get(segment_name, "#555555"),
-                line=dict(width=1, color="#202820"),
-            ),
-        ))
-
-    # Cutoff reference lines
-    fig_seg.add_vline(x=80, line_dash="dash", line_color="#70796F", annotation_text="Class A Cutoff (80%)")
-    fig_seg.add_vline(x=95, line_dash="dash", line_color="#70796F", annotation_text="Class B Cutoff (95%)")
-    fig_seg.add_hline(y=0.50, line_dash="dash", line_color="#70796F", annotation_text="Class X Cutoff (CV=0.5)")
-    fig_seg.add_hline(y=1.00, line_dash="dash", line_color="#70796F", annotation_text="Class Y Cutoff (CV=1.0)")
-
-    fig_seg.update_layout(
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        margin=dict(l=10, r=10, t=10, b=10),
-        height=450,
-        xaxis=dict(title="Cumulative Volume Share (%)", showgrid=True, gridcolor="#F0F2ED"),
-        yaxis=dict(title="Demand Volatility (Coefficient of Variation CV = σ / μ)", showgrid=True, gridcolor="#F0F2ED"),
-    )
-    st.plotly_chart(fig_seg, use_container_width=True)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### Differentiated Policy Rules by Category")
-    display_cols = [
-        "family", "segment", "priority_level", "target_service_level",
-        "recommended_review_period", "forecasting_strategy", "inventory_strategy"
-    ]
-    st.dataframe(seg_df[display_cols], hide_index=True, use_container_width=True)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 5: Policy Simulator & Financial Backtesting
-# ══════════════════════════════════════════════════════════════════════════════
-
-elif st.session_state.nav_page == "Policy Simulator":
-    st.markdown('<div class="sw-page-title">Historical Inventory Policy Simulator & Financial Backtesting</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Backtest StockWise Dynamic Quantile against Static Min-Max (s, S) and Moving Average heuristics over historical timelines.</div>', unsafe_allow_html=True)
-
-    sub_df = df[(df["store_nbr"] == sel_store) & (df["family"] == sel_family)].sort_values("date")
-    demand_series = sub_df.set_index("date")["sales"]
-
-    st.markdown("### Simulation Parameters & Cost Modeling")
-    sim_c1, sim_c2, sim_c3, sim_c4 = st.columns(4)
-    with sim_c1:
-        sim_unit_cost = st.number_input("Wholesale Unit Cost ($)", value=10.0, step=1.0)
-        sim_sell_price = st.number_input("Retail Selling Price ($)", value=16.0, step=1.0)
-    with sim_c2:
-        sim_holding_rate = st.number_input("Annualized Holding Cost Rate (%)", value=20.0, step=5.0) / 100.0
-        sim_stockout_penalty = st.number_input("Stockout Penalty / Lost Unit ($)", value=8.0, step=1.0)
-    with sim_c3:
-        sim_fixed_order_cost = st.number_input("Fixed Order Cost ($/order)", value=25.0, step=5.0)
-        sim_initial_stock = st.number_input("Initial On-Hand Stock (units)", value=100.0, step=20.0)
-    with sim_c4:
-        sim_service_level = st.selectbox("Simulated Service Level", [0.90, 0.95, 0.99], index=1)
-        sim_days_to_run = st.slider("History Length (Days)", min_value=30, max_value=len(demand_series), value=min(len(demand_series), 45))
-
-    truncated_demand = demand_series.tail(sim_days_to_run)
-    costs = CostParameters(
-        unit_cost=sim_unit_cost,
-        selling_price=sim_sell_price,
-        holding_cost_rate_annual=sim_holding_rate,
-        stockout_penalty_per_unit=sim_stockout_penalty,
-        order_fixed_cost=sim_fixed_order_cost,
-    )
-
-    if st.button("Run Multi-Policy Discrete-Event Simulation", type="primary"):
-        with st.spinner("Simulating daily store operations across policies..."):
-            sim_results = run_comparative_simulation(
-                daily_demand_series=truncated_demand,
-                review_period=st.session_state.review_period,
-                lead_time=st.session_state.lead_time,
-                service_level=sim_service_level,
-                initial_stock=sim_initial_stock,
-                cost_params=costs,
-            )
-
-            st.markdown("---")
-            st.markdown("### Policy Benchmark Scorecard")
-            comparison_table = format_simulation_comparison_table(sim_results)
-            st.dataframe(comparison_table, hide_index=True, use_container_width=True)
-
-            st.markdown("### Daily On-Hand Stock Trajectory")
-            fig_sim = go.Figure()
-
-            policy_colors = {
-                PolicyType.STOCKWISE_DYNAMIC: "#287A50",
-                PolicyType.STATIC_MIN_MAX: "#4F6BED",
-                PolicyType.MOVING_AVERAGE: "#D99024",
-            }
-
-            for p_type, run_res in sim_results.items():
-                fig_sim.add_trace(go.Scatter(
-                    x=run_res.daily_log["date"],
-                    y=run_res.daily_log["on_hand_end"],
-                    mode="lines",
-                    name=p_type.value,
-                    line=dict(color=policy_colors.get(p_type, "#555555"), width=2.2),
-                ))
-
-            fig_sim.add_hline(y=0, line_dash="dash", line_color="#D94F45", annotation_text="Stockout Threshold (0 units)")
-
-            fig_sim.update_layout(
-                paper_bgcolor="#FFFFFF",
-                plot_bgcolor="#FFFFFF",
-                margin=dict(l=10, r=10, t=10, b=10),
-                height=360,
-                xaxis=dict(showgrid=True, gridcolor="#F0F2ED", title="Simulation Date"),
-                yaxis=dict(showgrid=True, gridcolor="#F0F2ED", title="Ending Stock On-Hand (Units)"),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            )
-            st.plotly_chart(fig_sim, use_container_width=True)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 6: Model Drift & System Health Monitoring (NEW)
-# ══════════════════════════════════════════════════════════════════════════════
-
-elif st.session_state.nav_page == "Model Drift & Monitor":
-    st.markdown('<div class="sw-page-title">Advanced Model Drift & System Health Monitor</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Track feature distribution shifts (PSI, Kolmogorov-Smirnov) and forecast tracking signal bias to safeguard production reliability.</div>', unsafe_allow_html=True)
-
-    feat_cols = model_meta.get("feature_cols", [])
-    split_idx = int(len(df) * 0.80)
-    df_ref = df.iloc[:split_idx]
-    df_cur = df.iloc[split_idx:]
-
-    report = audit_dataset_drift(df_ref, df_cur, feature_cols=feat_cols, target_col="sales")
-
-    dh1, dh2, dh3 = st.columns(3)
-    with dh1:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">System Drift Status</div>
-            <div class="sw-metric-val" style="color: {'#287A50' if report.overall_status == 'HEALTHY' else '#D94F45'};">{report.overall_status}</div>
-            <div class="sw-metric-sub">{report.recommendation_summary}</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with dh2:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Mean Population Stability Index</div>
-            <div class="sw-metric-val">{report.mean_psi_score:.3f}</div>
-            <div class="sw-metric-sub">PSI &lt; 0.10: Stable | &gt; 0.25: Drift</div>
-        </div>
-        """, unsafe_allow_html=True)
-    with dh3:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Retraining Recommendation</div>
-            <div class="sw-metric-val" style="color: {'#D94F45' if report.retrain_recommended else '#287A50'};">{'ACTION NEEDED' if report.retrain_recommended else 'NOT REQUIRED'}</div>
-            <div class="sw-metric-sub">Tracking Signal: {report.tracking_signal_status}</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### Feature-Level Stability & Divergence Scorecard")
-
-    drift_rows = []
-    for feat, f_res in report.feature_details.items():
-        drift_rows.append({
-            "Feature": feat,
-            "PSI Score": f"{f_res.psi_score:.4f}",
-            "KS Statistic": f"{f_res.ks_statistic:.4f}",
-            "KS p-value": f"{f_res.ks_p_value:.4e}",
-            "Drift Status": f_res.drift_status,
-        })
-    st.dataframe(pd.DataFrame(drift_rows), hide_index=True, use_container_width=True)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 7: Custom Store Upload
+# SCREEN 4: Custom Store Upload
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Custom Store Upload":
@@ -1236,227 +1022,7 @@ elif st.session_state.nav_page == "Sales Trends":
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 9: Advanced Analytics & Research Suite
-# ══════════════════════════════════════════════════════════════════════════════
-
-elif st.session_state.nav_page == "Advanced Analytics":
-    st.markdown('<div class="sw-page-title">Advanced Analytics & Model Verification</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Hybrid Ensemble optimization, Conformal calibration (CQR), TreeSHAP feature attributions, and mathematical formulations.</div>', unsafe_allow_html=True)
-
-    tech_tab1, tech_tab2, tech_tab3, tech_tab4, tech_tab5, tech_tab6 = st.tabs([
-        "🤝 Hybrid Ensemble (Validation-Weighted)",
-        "🎯 Conformal Prediction (CQR)",
-        "🏁 Model Benchmarks (Walk-Forward CV)",
-        "🔬 Explainable AI (TreeSHAP)",
-        "📊 Automated Feature Selection",
-        "📐 Mathematical Formulations",
-    ])
-
-    # Tab 1: Hybrid Ensemble
-    with tech_tab1:
-        st.markdown("#### Hybrid Quantile Ensemble (LightGBM + XGBoost + CatBoost + Seasonal Naive)")
-        st.markdown("""
-        Combines predictions using out-of-sample validation loss weights:
-        $$w_m = \\frac{1 / (\\text{Loss}_m^p)}{\\sum_j 1 / (\\text{Loss}_j^p)}$$
-        Rather than relying on arbitrary fixed weights, the system dynamically shifts weights toward the most accurate algorithm.
-        """)
-
-        # ── Show REAL trained model comparison from training run ───────────────
-        trained_metrics = model_meta.get("metrics", {})
-        ens_weights_real = model_meta.get("ensemble_weights", {})
-
-        if trained_metrics:
-            st.markdown("##### ✅ Real Validation Results — Corporación Favorita Dataset")
-            st.caption(f"Trained on {model_meta.get('data_profile', {}).get('aggregated_rows', 'N/A'):,} real store-family-day rows | "
-                       f"Validation split from {model_meta.get('split_date', 'N/A')} onwards")
-
-            rows = []
-            for m, v in trained_metrics.items():
-                rows.append({
-                    "Model": m.upper(),
-                    "MAE": round(v["MAE"], 2),
-                    "RMSE": round(v["RMSE"], 2),
-                    "WAPE (%)": round(v["WAPE_%"], 2),
-                    "PB Q10": round(v["PB_Q10"], 4),
-                    "PB Q50": round(v["PB_Q50"], 4),
-                    "PB Q90": round(v["PB_Q90"], 4),
-                    "80% Coverage": f"{v['Coverage_80%']:.1f}%",
-                    "Weight": f"{ens_weights_real.get(m, 0)*100:.1f}%" if m in ens_weights_real else "—",
-                })
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-
-            best = model_meta.get("best_model", "ensemble").upper()
-            best_wape = trained_metrics.get(model_meta.get("best_model", "ensemble"), {}).get("WAPE_%", 0)
-            st.success(f"🏆 Best Model: **{best}** — WAPE = **{best_wape:.2f}%** on real Favorita validation data")
-        st.markdown("---")
-
-
-        if st.button("Fit & Benchmark Hybrid Ensemble"):
-            with st.spinner("Training candidate models and evaluating out-of-sample weights..."):
-                try:
-                    sub_work = df[(df["store_nbr"] == sel_store) & (df["family"] == sel_family)].sort_values("date").reset_index(drop=True)
-                    val_len = max(10, int(len(sub_work) * 0.20))
-                    train_w = sub_work.iloc[:-val_len]
-                    val_w = sub_work.iloc[-val_len:]
-
-                    feat_cols = model_meta.get("feature_cols", [])
-                    from src.features import build_features
-                    train_w_feat = build_features(train_w)
-                    val_w_feat = build_features(val_w)
-
-                    X_tr = train_w_feat[feat_cols]
-                    y_tr = train_w_feat["sales"].to_numpy()
-                    X_va = val_w_feat[feat_cols]
-                    y_va = val_w_feat["sales"].to_numpy()
-
-                    ens = HybridQuantileEnsemble(mode="weighted_blend", include_catboost=True, include_xgboost=True)
-                    e_rep = ens.fit(X_tr, y_tr, X_va, y_va, df_train_full=train_w, df_val_full=val_w)
-
-                    st.success(f"Best Performing Individual Model: **{e_rep.best_single_model}** | Ensemble Validation WAPE: **{e_rep.ensemble_wape*100:.2f}%**")
-
-                    score_rows = []
-                    for m_name, c_m in e_rep.candidate_metrics.items():
-                        score_rows.append({
-                            "Candidate Model": m_name,
-                            "Validation WAPE (%)": f"{c_m.wape*100:.2f}%",
-                            "MAE": f"{c_m.mae:.2f}",
-                            "RMSE": f"{c_m.rmse:.2f}",
-                            "Pinball Loss": f"{c_m.pinball_avg:.3f}",
-                            "Dynamic Weight (%)": f"{c_m.weight*100:.1f}%",
-                            "Train Time": f"{c_m.training_time_sec:.2f}s",
-                        })
-                    st.dataframe(pd.DataFrame(score_rows), hide_index=True, use_container_width=True)
-
-                except Exception as ens_e:
-                    st.error(f"Ensemble fitting error: {ens_e}")
-
-    # Tab 2: Conformal CQR
-    with tech_tab2:
-        st.markdown("#### Conformalized Quantile Regression (Romano et al., 2019)")
-        feat_cols = model_meta.get("feature_cols", [])
-        if feat_cols and all(c in df.columns for c in feat_cols):
-            val_tail = df.tail(min(300, len(df)))
-            X_cal = val_tail[feat_cols]
-            y_cal = val_tail["sales"].to_numpy()
-            q10_raw = q10_model.predict(X_cal)
-            q50_raw = q50_model.predict(X_cal)
-            q90_raw = q90_model.predict(X_cal)
-
-            cqr_res = evaluate_conformal_calibration(
-                y_test=y_cal,
-                q10_test=q10_raw,
-                q50_test=q50_raw,
-                q90_test=q90_raw,
-                conformal_delta=fit_conformal_calibrator(y_cal, q10_raw, q90_raw, target_coverage=0.80),
-                target_coverage=0.80,
-            )
-
-            cq1, cq2, cq3 = st.columns(3)
-            with cq1:
-                st.metric("Nominal Target Coverage", f"{cqr_res.nominal_coverage*100:.0f}%")
-            with cq2:
-                st.metric("Raw LightGBM Coverage", f"{cqr_res.raw_coverage*100:.1f}%")
-            with cq3:
-                st.metric("Conformal Calibrated Coverage", f"{cqr_res.calibrated_coverage*100:.1f}%", delta=f"{(cqr_res.calibrated_coverage - cqr_res.raw_coverage)*100:+.1f}%")
-
-            st.info(f"Conformal non-conformity adjustment parameter: **Δ = {cqr_res.conformal_adjustment:.2f} units**. Guarantees finite-sample coverage at nominal target.")
-
-    # Tab 3: Walk-Forward CV
-    with tech_tab3:
-        st.markdown("#### Expanding-Window Walk-Forward Cross Validation")
-        if st.button("Run Walk-Forward CV Benchmark Suite"):
-            with st.spinner("Executing time-series cross validation across models..."):
-                try:
-                    feat_cols = model_meta.get("feature_cols", [])
-                    bench_report = run_walk_forward_benchmark(
-                        feature_df=df,
-                        feature_cols=feat_cols,
-                        n_splits=3,
-                        test_horizon_days=14,
-                        include_xgboost=XGB_AVAILABLE,
-                    )
-                    st.dataframe(bench_report.summary_df, hide_index=True, use_container_width=True)
-                except Exception as b_err:
-                    st.error(f"Benchmark error: {b_err}")
-
-    # Tab 4: TreeSHAP
-    with tech_tab4:
-        st.markdown("#### Feature Influence Analysis (TreeSHAP)")
-        if not is_shap_available():
-            st.warning("SHAP package not installed. Run `pip install shap`.")
-        else:
-            feature_cols = model_meta.get("feature_cols", [])
-            sh_col1, sh_col2 = st.columns(2)
-
-            with sh_col1:
-                st.markdown("##### Global Feature Drivers")
-                try:
-                    imp_df = global_feature_importance(q50_model, feature_cols, top_n=10)
-                    fig_imp = go.Figure(go.Bar(
-                        x=imp_df["importance"],
-                        y=imp_df["feature"],
-                        orientation="h",
-                        marker_color="#4F6BED",
-                    ))
-                    fig_imp.update_layout(
-                        paper_bgcolor="#FFFFFF",
-                        plot_bgcolor="#FFFFFF",
-                        margin=dict(l=10, r=10, t=10, b=10),
-                        height=350,
-                        yaxis=dict(autorange="reversed"),
-                        xaxis=dict(title="Importance (Mean |SHAP|)", showgrid=True, gridcolor="#F0F2ED"),
-                    )
-                    st.plotly_chart(fig_imp, use_container_width=True)
-                except Exception as e:
-                    st.info(f"Global importance: {e}")
-
-            with sh_col2:
-                st.markdown("##### Plain-Language Decision Rationale")
-                try:
-                    rat = generate_rationale(
-                        forecast_df=fc_df,
-                        shap_df=None,
-                        inventory_result=inv_res,
-                        data_source="real",
-                    )
-                    st.info(rat)
-                except Exception:
-                    st.write(inv_res.explanation)
-
-    # Tab 5: Feature Selection
-    with tech_tab5:
-        st.markdown("#### Automated Feature Selection & Redundancy Pruning")
-        if st.button("Run Feature Selection Pipeline"):
-            with st.spinner("Pruning low variance and collinear features..."):
-                try:
-                    feat_cols = model_meta.get("feature_cols", [])
-                    X_raw = df.dropna(subset=["sales"])[feat_cols]
-                    y_raw = df.dropna(subset=["sales"])["sales"].to_numpy()
-
-                    X_pruned, fs_rep = run_automated_feature_selection(X_raw, y_raw, top_k=15)
-                    st.success(f"Reduced feature space from {fs_rep.initial_feature_count} to {fs_rep.selected_feature_count} high-signal features.")
-
-                    st.markdown(f"**Dropped Collinear Features**: `{fs_rep.dropped_collinear}`")
-                    st.markdown(f"**Selected Top Features**: `{fs_rep.selected_features}`")
-                except Exception as f_err:
-                    st.error(f"Feature selection error: {f_err}")
-
-    # Tab 6: Mathematical Formulations
-    with tech_tab6:
-        st.markdown("#### Mathematical Inventory & Procurement Formulations")
-        st.latex(r"I_{pos} = \text{On-Hand} + \text{On-Order} - \text{Backorders}")
-        st.latex(r"H = R + L \quad (\text{Protection Horizon})")
-        st.latex(r"D_H = \sum_{t=1}^{H} Q_{50,t} \quad (\text{Median Cumulative Demand})")
-        st.latex(r"\sigma_t = \frac{Q_{90,t} - Q_{10,t}}{2 \times 1.2816} \approx \frac{Q_{90,t} - Q_{10,t}}{2.564}")
-        st.latex(r"\sigma_H = \sqrt{\sum_{t=1}^{H} \sigma_t^2} \quad (\text{Protection Uncertainty})")
-        st.latex(r"s = D_L + z_p \cdot \sigma_L \quad (\text{Dynamic Reorder Point})")
-        st.latex(r"S = D_H + z_p \cdot \sigma_H \quad (\text{Target Order-Up-To Level})")
-        st.latex(r"P(\text{Stockout}) = 1 - \Phi\left(\frac{I_{pos} - D_H}{\sigma_H}\right)")
-        st.latex(r"E[\text{Excess}] = (I_{pos} - D_H)\Phi(z) + \sigma_H \phi(z)")
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 10: Settings & REST API Microservice
+# SCREEN 6: Settings & REST API Microservice
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Settings & API Microservice":

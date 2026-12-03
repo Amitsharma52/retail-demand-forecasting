@@ -178,7 +178,45 @@ def get_models():
     return load_models()
 
 
-df, meta, data_source = get_data()
+CUSTOM_ACTIVE_PATH = config.PROCESSED_DIR / "custom_active.parquet"
+
+
+def load_active_dataset() -> tuple[pd.DataFrame, dict, str]:
+    """Return the active dataset: persisted custom upload if active, else Favorita."""
+    if "custom_df" in st.session_state and st.session_state.custom_df is not None:
+        cdf = st.session_state.custom_df.copy()
+        cdf["date"] = pd.to_datetime(cdf["date"])
+        cmeta = {
+            "stores": sorted(cdf["store_nbr"].unique().tolist(), key=str),
+            "families": sorted(cdf["family"].unique().tolist(), key=str),
+            "date_min": str(cdf["date"].min().date()),
+            "date_max": str(cdf["date"].max().date()),
+            "n_rows": len(cdf),
+            "data_source": "custom",
+        }
+        return cdf, cmeta, "custom"
+
+    if CUSTOM_ACTIVE_PATH.exists():
+        try:
+            cdf = pd.read_parquet(CUSTOM_ACTIVE_PATH)
+            cdf["date"] = pd.to_datetime(cdf["date"])
+            st.session_state.custom_df = cdf
+            cmeta = {
+                "stores": sorted(cdf["store_nbr"].unique().tolist(), key=str),
+                "families": sorted(cdf["family"].unique().tolist(), key=str),
+                "date_min": str(cdf["date"].min().date()),
+                "date_max": str(cdf["date"].max().date()),
+                "n_rows": len(cdf),
+                "data_source": "custom",
+            }
+            return cdf, cmeta, "custom"
+        except Exception:
+            pass
+
+    return get_data()
+
+
+df, meta, data_source = load_active_dataset()
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -270,12 +308,12 @@ with st.sidebar:
     st.markdown("---")
     st.markdown('<div class="saas-sidebar-label">Store & Product</div>', unsafe_allow_html=True)
     
-    stores = sorted(df["store_nbr"].unique().tolist())
-    families = sorted(df["family"].unique().tolist())
+    stores = sorted(df["store_nbr"].unique().tolist(), key=str)
+    families = sorted(df["family"].unique().tolist(), key=str)
 
-    if "sel_store" not in st.session_state:
+    if "sel_store" not in st.session_state or st.session_state.sel_store not in stores:
         st.session_state.sel_store = stores[0]
-    if "sel_family" not in st.session_state:
+    if "sel_family" not in st.session_state or st.session_state.sel_family not in families:
         st.session_state.sel_family = families[0]
 
     chosen_store = st.selectbox(
@@ -781,6 +819,31 @@ elif st.session_state.nav_page == "Custom Store Upload":
         horizon_days=prob_res.protection_horizon_H,
     )
 
+    if data_source == "custom":
+        c_strip, c_reset = st.columns([4, 1.5])
+        with c_strip:
+            st.markdown(f"""
+            <div class="saas-context-strip" style="margin-bottom: 0;">
+                <div>
+                    <strong style="color: {THEME['success']};">Custom Store Data Active</strong> —
+                    {len(meta['stores'])} store(s), {len(meta['families'])} product category(ies)
+                    ({meta['date_min']} to {meta['date_max']})
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        with c_reset:
+            if st.button("Reset to Default Dataset", use_container_width=True):
+                st.session_state.pop("custom_df", None)
+                if CUSTOM_ACTIVE_PATH.exists():
+                    CUSTOM_ACTIVE_PATH.unlink()
+                st.session_state.pop("sel_store", None)
+                st.session_state.pop("sel_family", None)
+                st.session_state.pop("sidebar_store_picker", None)
+                st.session_state.pop("sidebar_family_picker", None)
+                st.success("Restored default Corporación Favorita dataset.")
+                st.rerun()
+        st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+
     uploaded_file = st.file_uploader(
         "Upload Sales / Transaction File (.csv, .xlsx)",
         type=["csv", "xlsx", "xls"],
@@ -839,6 +902,22 @@ elif st.session_state.nav_page == "Custom Store Upload":
             if report.warnings:
                 for w in report.warnings:
                     st.warning(f"Auditor Note: {w}")
+
+            if report.is_valid and not reg_df.empty:
+                act_col1, _ = st.columns([2.2, 5])
+                with act_col1:
+                    if st.button("Activate & Save Store Data", type="primary", use_container_width=True):
+                        config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+                        reg_df.to_parquet(CUSTOM_ACTIVE_PATH, index=False)
+                        st.session_state.custom_df = reg_df
+                        first_store = sorted(reg_df["store_nbr"].unique().tolist(), key=str)[0]
+                        first_family = sorted(reg_df["family"].unique().tolist(), key=str)[0]
+                        st.session_state.sel_store = first_store
+                        st.session_state.sel_family = first_family
+                        st.session_state.sidebar_store_picker = first_store
+                        st.session_state.sidebar_family_picker = first_family
+                        st.success("Store data saved and activated across all dashboard screens!")
+                        st.rerun()
 
             render_section_header(title="Regularized Merchant Dataset Preview")
             st.dataframe(reg_df.head(20), use_container_width=True)

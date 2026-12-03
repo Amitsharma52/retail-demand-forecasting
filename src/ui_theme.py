@@ -683,24 +683,11 @@ def render_top_bar(
     horizon_days: int = 10,
 ) -> None:
     """Render the unified top navigation & workspace header bar."""
-    status_badge = render_badge(status_text, tone=status_tone)
     st.markdown(f"""
     <div class="saas-topbar">
         <div class="saas-topbar-left">
             <h1 class="saas-page-title">{html.escape(title)}</h1>
             <p class="saas-page-subtitle">{html.escape(subtitle)}</p>
-        </div>
-        <div class="saas-topbar-right">
-            <span class="saas-chip">🏬 Store {store_nbr} · {html.escape(str(family))}</span>
-            <span class="saas-chip">⏱️ {horizon_days}D Horizon</span>
-            {status_badge}
-            <div class="saas-profile-chip">
-                <div class="saas-avatar">SM</div>
-                <div>
-                    <div class="saas-profile-name">Store Manager</div>
-                    <div class="saas-profile-role">Retail Ops</div>
-                </div>
-            </div>
         </div>
     </div>
     """, unsafe_allow_html=True)

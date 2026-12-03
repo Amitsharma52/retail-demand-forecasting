@@ -988,8 +988,8 @@ elif st.session_state.nav_page == "Sales Trends":
 
 elif st.session_state.nav_page == "Settings & API Microservice":
     render_top_bar(
-        title="Settings & Model Management",
-        subtitle="Configure active store, product category, and forecasting model updates.",
+        title="Settings",
+        subtitle="Configure active store and product category across the dashboard.",
         store_nbr=sel_store,
         family=sel_family,
         status_text=inv_status_label,
@@ -1023,25 +1023,4 @@ elif st.session_state.nav_page == "Settings & API Microservice":
             st.session_state.sidebar_store_picker = sel_st
             st.session_state.sidebar_family_picker = sel_fm
             st.success("Target store and category updated!")
-            st.rerun()
-
-    render_section_header(
-        title="Forecasting Model Management",
-        subtitle="Retrain LightGBM quantile models across historical store and category records.",
-    )
-    st.markdown("""
-    <div class="saas-card">
-        <div style="font-size: 0.9rem; color: #172033; font-weight: 600; margin-bottom: 0.25rem;">
-            Retrain Demand Forecasting Models
-        </div>
-        <div style="font-size: 0.84rem; color: #718096;">
-            Use this when new historical sales data has been added and you want to refresh the Q10, Q50, and Q90 forecast models.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-    if st.button("Retrain Models Now", type="primary"):
-        with st.spinner("Retraining LightGBM quantile models..."):
-            run_training_pipeline(df)
-            st.cache_resource.clear()
-            st.success("Models retrained and refreshed successfully!")
             st.rerun()

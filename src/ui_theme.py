@@ -98,7 +98,7 @@ def inject_theme_css() -> None:
 
         /* Main container layout */
         .block-container {{
-            padding-top: 1.4rem !important;
+            padding-top: 2.5rem !important;
             padding-bottom: 2.5rem !important;
             padding-left: 2rem !important;
             padding-right: 2rem !important;

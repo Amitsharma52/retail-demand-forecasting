@@ -104,6 +104,15 @@ from src.forecasting_ensemble import (
 from src.feature_selection import (
     run_automated_feature_selection,
 )
+from src.ui_theme import (
+    THEME,
+    inject_theme_css,
+    render_badge,
+    render_kpi_card,
+    render_section_header,
+    render_top_bar,
+    style_plotly_figure,
+)
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -116,519 +125,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Enterprise Visual Design System (CSS) ───────────────────────────────────────
-st.markdown("""
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-    /* Force Light Streamlit Top Header */
-    header[data-testid="stHeader"] {
-        background-color: #F3F4F6 !important;
-        color: #172033 !important;
-    }
-    header[data-testid="stHeader"] svg,
-    header[data-testid="stHeader"] button,
-    header[data-testid="stHeader"] a {
-        color: #172033 !important;
-        fill: #172033 !important;
-    }
-    
-    /* Base theme background & text */
-    .stApp {
-        background-color: #F3F4F6 !important;
-        color: #172033 !important;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    }
-
-    /* Streamlit Main Markdown & Paragraphs default text color */
-    .stApp p, .stApp span, .stApp label, .stApp div {
-        color: #172033;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    
-    /* Top padding & content container layout */
-    .block-container {
-        padding-top: 1.5rem !important;
-        padding-bottom: 2.5rem !important;
-        max-width: 1240px !important;
-    }
-    
-    /* Fixed Vertical Sidebar Styling */
-    [data-testid="stSidebar"] {
-        background-color: #FFFFFF !important;
-        border-right: 1px solid #E5E7EB !important;
-        box-shadow: 1px 0 3px rgba(0, 0, 0, 0.02) !important;
-    }
-    [data-testid="stSidebar"] * {
-        color: #172033 !important;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] caption {
-        color: #64748B !important;
-    }
-
-    /* Sidebar Radio Navigation Item Styling */
-    [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
-        gap: 0.25rem !important;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
-        background-color: transparent !important;
-        border: 1px solid transparent !important;
-        border-radius: 8px !important;
-        padding: 0.55rem 0.85rem !important;
-        margin: 0 !important;
-        cursor: pointer !important;
-        transition: all 0.15s ease-in-out !important;
-        display: flex !important;
-        align-items: center !important;
-    }
-
-    /* Hide the circular radio indicator */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
-        display: none !important;
-    }
-
-    /* Default inactive nav text */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label p,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label span,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label div {
-        color: #475569 !important;
-        font-size: 0.88rem !important;
-        font-weight: 500 !important;
-    }
-
-    /* Hover nav item */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-        background-color: #F8FAFC !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover p,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:hover span {
-        color: #172033 !important;
-    }
-
-    /* Active navigation item: light blue background and blue text */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked),
-    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"],
-    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] {
-        background-color: #EFF6FF !important;
-        border: 1px solid #DBEAFE !important;
-    }
-
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) p,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) span,
-    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] p,
-    [data-testid="stSidebar"] [data-testid="stRadio"] [aria-checked="true"] span,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] p,
-    [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"] span {
-        color: #3478F6 !important;
-        font-weight: 600 !important;
-    }
-
-    /* Clean Enterprise Cards */
-    .sw-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 12px;
-        padding: 1.25rem 1.5rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-        margin-bottom: 1.25rem;
-    }
-    
-    .sw-card-highlight {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-left: 4px solid #3478F6;
-        border-radius: 12px;
-        padding: 1.25rem 1.5rem;
-        box-shadow: 0 2px 5px rgba(52, 120, 246, 0.05);
-        margin-bottom: 1.25rem;
-    }
-    
-    .sw-card-warning {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-left: 4px solid #E6A23C;
-        border-radius: 12px;
-        padding: 1.25rem 1.5rem;
-        box-shadow: 0 2px 5px rgba(230, 162, 60, 0.05);
-        margin-bottom: 1.25rem;
-    }
-
-    .sw-action-title {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #3478F6;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        margin-bottom: 0.35rem;
-    }
-    .sw-action-main {
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #172033;
-        margin-bottom: 0.4rem;
-        line-height: 1.25;
-    }
-    .sw-action-desc {
-        font-size: 0.9rem;
-        color: #475569;
-        line-height: 1.5;
-    }
-
-    /* Metric Boxes (KPI cards) */
-    .sw-metric-box {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 10px;
-        padding: 1.15rem 1.25rem;
-        height: 100%;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .sw-metric-box:hover {
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    }
-    .sw-metric-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #64748B;
-        margin-bottom: 0.4rem;
-    }
-    .sw-metric-val {
-        font-size: 1.95rem;
-        font-weight: 700;
-        color: #172033;
-        line-height: 1.15;
-        letter-spacing: -0.02em;
-    }
-    .sw-metric-sub {
-        font-size: 0.8rem;
-        color: #64748B;
-        margin-top: 0.4rem;
-        line-height: 1.35;
-    }
-
-    /* Status Badges */
-    .sw-badge-green {
-        display: inline-block;
-        background-color: #ECFDF5;
-        color: #20A477;
-        border: 1px solid #A7F3D0;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.2rem 0.55rem;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-    .sw-badge-orange {
-        display: inline-block;
-        background-color: #FFFBEB;
-        color: #E6A23C;
-        border: 1px solid #FDE68A;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.2rem 0.55rem;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-    .sw-badge-red {
-        display: inline-block;
-        background-color: #FEF2F2;
-        color: #E45B63;
-        border: 1px solid #FECACA;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.2rem 0.55rem;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-    .sw-badge-blue {
-        display: inline-block;
-        background-color: #EFF6FF;
-        color: #3478F6;
-        border: 1px solid #BFDBFE;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.2rem 0.55rem;
-        border-radius: 6px;
-        text-transform: uppercase;
-    }
-
-    /* Buttons */
-    .stButton > button[kind="primary"] {
-        background-color: #3478F6 !important;
-        border-color: #3478F6 !important;
-        color: #FFFFFF !important;
-        font-weight: 600 !important;
-        font-size: 0.875rem !important;
-        border-radius: 8px !important;
-        padding: 0.5rem 1.1rem !important;
-        box-shadow: 0 1px 2px rgba(52, 120, 246, 0.2) !important;
-        transition: all 0.15s ease-in-out !important;
-    }
-    .stButton > button[kind="primary"]:hover {
-        background-color: #2563EB !important;
-        border-color: #2563EB !important;
-        box-shadow: 0 2px 4px rgba(52, 120, 246, 0.3) !important;
-    }
-    .stButton > button:not([kind="primary"]) {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
-        color: #172033 !important;
-        font-weight: 500 !important;
-        font-size: 0.875rem !important;
-        border-radius: 8px !important;
-        padding: 0.5rem 1.1rem !important;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
-        transition: all 0.15s ease-in-out !important;
-    }
-    .stButton > button:not([kind="primary"]):hover {
-        background-color: #F8FAFC !important;
-        border-color: #CBD5E1 !important;
-        color: #0F172A !important;
-    }
-
-    /* Input Fields & Forms */
-    .stTextInput > div > div > input,
-    .stNumberInput > div > div > input,
-    .stSelectbox > div > div {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
-        border-radius: 8px !important;
-        color: #172033 !important;
-        font-size: 0.875rem !important;
-    }
-    .stTextInput > div > div > input:focus,
-    .stNumberInput > div > div > input:focus,
-    .stSelectbox > div > div:focus-within {
-        border-color: #3478F6 !important;
-        box-shadow: 0 0 0 2px rgba(52, 120, 246, 0.15) !important;
-    }
-
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        background-color: transparent !important;
-        border-bottom: 1px solid #E5E7EB !important;
-        gap: 0.5rem !important;
-    }
-    .stTabs [data-baseweb="tab"] {
-        color: #64748B !important;
-        font-weight: 500 !important;
-        font-size: 0.875rem !important;
-        padding: 0.5rem 1rem !important;
-        border: none !important;
-        border-radius: 6px 6px 0 0 !important;
-    }
-    .stTabs [aria-selected="true"] {
-        color: #3478F6 !important;
-        font-weight: 600 !important;
-        border-bottom: 2px solid #3478F6 !important;
-        background-color: transparent !important;
-    }
-
-    /* Expander */
-    .streamlit-expanderHeader {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        color: #172033 !important;
-    }
-
-    /* Dataframe containers */
-    [data-testid="stDataFrame"] {
-        border: 1px solid #E5E7EB !important;
-        border-radius: 10px !important;
-        background-color: #FFFFFF !important;
-    }
-
-    /* Download buttons */
-    [data-testid="stDownloadButton"] > button {
-        background-color: #3478F6 !important;
-        border-color: #3478F6 !important;
-        color: #FFFFFF !important;
-        font-weight: 600 !important;
-        font-size: 0.875rem !important;
-        border-radius: 8px !important;
-        padding: 0.5rem 1.1rem !important;
-        box-shadow: 0 1px 2px rgba(52, 120, 246, 0.2) !important;
-        transition: all 0.15s ease-in-out !important;
-    }
-    [data-testid="stDownloadButton"] > button:hover {
-        background-color: #2563EB !important;
-        border-color: #2563EB !important;
-    }
-
-    /* File uploader */
-    [data-testid="stFileUploader"] {
-        background-color: #FFFFFF !important;
-        border: 2px dashed #DBEAFE !important;
-        border-radius: 10px !important;
-        padding: 1rem !important;
-    }
-    [data-testid="stFileUploader"]:hover {
-        border-color: #3478F6 !important;
-        background-color: #EFF6FF !important;
-    }
-
-    /* Alert / Info / Warning / Success boxes */
-    [data-testid="stAlert"] {
-        border-radius: 8px !important;
-        font-size: 0.875rem !important;
-    }
-    [data-testid="stAlert"][data-baseweb="notification"] {
-        border-left-width: 4px !important;
-    }
-    .stSuccess {
-        background-color: #ECFDF5 !important;
-        border-left: 4px solid #20A477 !important;
-        border-radius: 8px !important;
-        color: #065F46 !important;
-    }
-    .stInfo {
-        background-color: #EFF6FF !important;
-        border-left: 4px solid #3478F6 !important;
-        border-radius: 8px !important;
-        color: #1E40AF !important;
-    }
-    .stWarning {
-        background-color: #FFFBEB !important;
-        border-left: 4px solid #E6A23C !important;
-        border-radius: 8px !important;
-        color: #92400E !important;
-    }
-    .stError {
-        background-color: #FEF2F2 !important;
-        border-left: 4px solid #E45B63 !important;
-        border-radius: 8px !important;
-        color: #991B1B !important;
-    }
-
-    /* Slider */
-    [data-testid="stSlider"] [data-testid="stThumbValue"],
-    [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
-        background-color: #3478F6 !important;
-        border-color: #3478F6 !important;
-    }
-    [data-testid="stSlider"] [data-baseweb="slider"] div[role="progressbar"] {
-        background-color: #3478F6 !important;
-    }
-
-    /* Select slider active fill */
-    [data-testid="stSelectSlider"] [data-baseweb="slider"] div[data-testid="stSlider"] {
-        background-color: #3478F6 !important;
-    }
-
-    /* Section dividers */
-    hr {
-        border-color: #E5E7EB !important;
-        margin: 1.25rem 0 !important;
-    }
-
-    /* Caption text */
-    .stCaption, [data-testid="stCaptionContainer"] {
-        color: #64748B !important;
-        font-size: 0.82rem !important;
-    }
-
-    /* Spinner */
-    [data-testid="stSpinner"] p {
-        color: #3478F6 !important;
-    }
-
-    /* Code blocks */
-    .stCodeBlock {
-        background-color: #F8FAFC !important;
-        border: 1px solid #E5E7EB !important;
-        border-radius: 8px !important;
-    }
-
-    /* Markdown table */
-    table {
-        border-collapse: collapse !important;
-        width: 100% !important;
-        font-size: 0.875rem !important;
-    }
-    thead tr {
-        background-color: #F8FAFC !important;
-        border-bottom: 2px solid #E5E7EB !important;
-    }
-    thead th {
-        font-weight: 600 !important;
-        color: #475569 !important;
-        padding: 0.6rem 0.85rem !important;
-        text-align: left !important;
-    }
-    tbody tr {
-        border-bottom: 1px solid #F1F5F9 !important;
-    }
-    tbody tr:hover {
-        background-color: #F8FAFC !important;
-    }
-    tbody td {
-        padding: 0.55rem 0.85rem !important;
-        color: #172033 !important;
-    }
-
-    /* Sidebar bottom version tag */
-    .sw-sidebar-footer {
-        font-size: 0.72rem;
-        color: #94A3B8;
-        text-align: center;
-        padding: 0.5rem 0;
-        letter-spacing: 0.03em;
-        border-top: 1px solid #F1F5F9;
-        margin-top: 1rem;
-    }
-
-    /* Headings hierarchy */
-    h1, h2, h3, h4, h5, h6 {
-        color: #172033 !important;
-        font-weight: 700 !important;
-        letter-spacing: -0.015em;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    }
-    .sw-page-title {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #172033 !important;
-        letter-spacing: -0.02em;
-        margin-bottom: 0.25rem;
-    }
-    .sw-page-subtitle {
-        font-size: 0.9rem;
-        color: #64748B !important;
-        margin-bottom: 1.25rem;
-        line-height: 1.45;
-    }
-
-    /* Section header utility */
-    .sw-section-header {
-        font-size: 1.0rem;
-        font-weight: 700;
-        color: #172033;
-        letter-spacing: -0.01em;
-        margin-bottom: 0.75rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px solid #E5E7EB;
-    }
-
-    /* Metric trend indicator */
-    .sw-trend-up { color: #E45B63 !important; font-size: 0.8rem; font-weight: 600; }
-    .sw-trend-ok { color: #20A477 !important; font-size: 0.8rem; font-weight: 600; }
-    .sw-trend-neutral { color: #64748B !important; font-size: 0.8rem; }
-
-    /* Spinner & loading */
-    .stSpinner { color: #3478F6 !important; }
-    
-</style>
-""", unsafe_allow_html=True)
+# ── Enterprise SaaS Visual Design System ─────────────────────────────────────
+inject_theme_css()
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -729,17 +227,11 @@ if "supplier_name" not in st.session_state:
 
 with st.sidebar:
     st.markdown("""
-    <div style="padding: 0.5rem 0 1rem 0;">
-        <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.35rem;">
-            <div style="background-color: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
-                🛒
-            </div>
-            <div style="font-size: 1.05rem; font-weight: 700; color: #172033; letter-spacing: -0.02em; line-height: 1.25;">
-                Retail Demand AI
-            </div>
-        </div>
-        <div style="font-size: 0.78rem; color: #64748B; font-weight: 500; padding-left: 2px;">
-            Inventory Intelligence & Decision Platform
+    <div class="saas-brand">
+        <div class="saas-brand-logo">🛒</div>
+        <div>
+            <div class="saas-brand-title">AI-Based Retail Demand Forecasting</div>
+            <div class="saas-brand-sub">Inventory Intelligence & XAI Decision Platform</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -757,12 +249,12 @@ with st.sidebar:
     
     def nav_format(opt):
         icons = {
-            "Home": "🏠 Home",
-            "Inventory & Risk": "📦 Inventory & Risk",
-            "Order Suggestions & PO": "📋 Order Suggestions & PO",
-            "Custom Store Upload": "📂 Custom Store Upload",
-            "Sales Trends": "📈 Sales Trends",
-            "Settings & API Microservice": "⚙️ Settings & REST API",
+            "Home": "🏠  Home",
+            "Inventory & Risk": "📦  Inventory & Risk",
+            "Order Suggestions & PO": "📋  Order Suggestions & PO",
+            "Custom Store Upload": "📂  Custom Store Upload",
+            "Sales Trends": "📈  Sales Trends",
+            "Settings & API Microservice": "⚙️  Settings & REST API",
         }
         return icons.get(opt, opt)
 
@@ -776,11 +268,7 @@ with st.sidebar:
     st.session_state.nav_page = selected_nav
 
     st.markdown("---")
-    st.markdown("""
-    <div style="font-size: 0.75rem; font-weight: 700; color: #64748B; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.4rem;">
-        🎯 Product & Store Selector
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown('<div class="saas-sidebar-label">Store & Product</div>', unsafe_allow_html=True)
     
     stores = sorted(df["store_nbr"].unique().tolist())
     families = sorted(df["family"].unique().tolist())
@@ -805,15 +293,6 @@ with st.sidebar:
     )
     st.session_state.sel_store = chosen_store
     st.session_state.sel_family = chosen_family
-
-    # Sidebar footer version tag
-    st.markdown("---")
-    st.markdown("""
-    <div class="sw-sidebar-footer">
-        AI Retail Demand v3.0 · Research Edition<br>
-        LightGBM · XGBoost · CatBoost · CQR
-    </div>
-    """, unsafe_allow_html=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -862,6 +341,15 @@ try:
     daily_rate = max(0.1, prob_res.expected_demand_horizon_DH / max(1, prob_res.protection_horizon_H))
     days_remaining = round(st.session_state.on_hand / daily_rate, 1)
 
+    if prob_res.stockout_probability_pct > 20:
+        inv_status_label, inv_status_tone = "High Stockout Risk", "danger"
+    elif prob_res.recommended_order_quantity > 0:
+        inv_status_label, inv_status_tone = "Reorder Required", "warning"
+    elif prob_res.expected_overstock_units > prob_res.target_level_S * 0.5 and prob_res.target_level_S > 0:
+        inv_status_label, inv_status_tone = "Excess Inventory", "accent"
+    else:
+        inv_status_label, inv_status_tone = "Normal Inventory", "success"
+
 except Exception as err:
     st.error(f"Error computing store forecasts: {err}")
     st.stop()
@@ -872,17 +360,24 @@ except Exception as err:
 # ══════════════════════════════════════════════════════════════════════════════
 
 if st.session_state.nav_page == "Home":
-    st.markdown('<div class="sw-page-title">Operational Posture & Inventory Intelligence</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Real-time stock posture, tail stockout probabilities, upcoming demand, and procurement action items.</div>', unsafe_allow_html=True)
+    render_top_bar(
+        title="Operational Posture & Inventory Intelligence",
+        subtitle="Real-time stock posture, tail stockout probabilities, upcoming demand, and procurement action items.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
     st.markdown(f"""
-    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+    <div class="saas-context-strip">
         <div>
-            <span style="color: #64748B;">Active Selection:</span> 
-            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
+            <span style="color: {THEME['text_muted']};">Active selection:</span> 
+            <strong>Store {sel_store}</strong> — <strong style="color: {THEME['primary']};">{sel_family}</strong>
         </div>
-        <div style="color: #64748B; font-size: 0.82rem;">
-            Protection Horizon: <strong style="color: #172033;">{prob_res.protection_horizon_H} Days</strong> (Review: {st.session_state.review_period}d + Lead: {st.session_state.lead_time}d)
+        <div style="color: {THEME['text_muted']}; font-size: 0.82rem;">
+            Protection Horizon: <strong>{prob_res.protection_horizon_H} Days</strong> (Review: {st.session_state.review_period}d + Lead: {st.session_state.lead_time}d)
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -891,66 +386,67 @@ if st.session_state.nav_page == "Home":
     
     with c1:
         needs_order = prob_res.recommended_order_quantity > 0
-        status_badge = '<span class="sw-badge-orange">Needs Reorder</span>' if needs_order else '<span class="sw-badge-green">Stock Healthy</span>'
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div class="sw-metric-label">Recommended Order</div>
-                {status_badge}
-            </div>
-            <div class="sw-metric-val">{prob_res.recommended_order_quantity:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">Target S = {prob_res.target_level_S:.0f} (Reorder pt s = {prob_res.reorder_point_s:.0f})</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Recommended Order",
+            value=f"{prob_res.recommended_order_quantity:,.0f}",
+            unit="units",
+            subtitle=f"Target S = {prob_res.target_level_S:.0f} (Reorder pt s = {prob_res.reorder_point_s:.0f})",
+            icon="🛒",
+            tone="warning" if needs_order else "success",
+            badge_text="Needs Reorder" if needs_order else "Stock Healthy",
+            badge_tone="warning" if needs_order else "success",
+        )
 
     with c2:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Current Stock on Hand</div>
-            <div class="sw-metric-val">{st.session_state.on_hand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">Physical warehouse & shelf inventory</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Current Stock on Hand",
+            value=f"{st.session_state.on_hand:,.0f}",
+            unit="units",
+            subtitle="Physical warehouse & shelf inventory",
+            icon="📦",
+            tone="primary",
+            badge_text=f"~{days_remaining}d cover",
+            badge_tone="muted",
+        )
 
     with c3:
-        risk_badge = '<span class="sw-badge-red">Elevated</span>' if prob_res.stockout_probability_pct > 20 else '<span class="sw-badge-green">Low</span>'
-        risk_color = '#E45B63' if prob_res.stockout_probability_pct > 20 else '#20A477'
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div class="sw-metric-label">Tail Stockout Risk</div>
-                {risk_badge}
-            </div>
-            <div class="sw-metric-val" style="color: {risk_color};">{prob_res.stockout_probability_pct:.1f}%</div>
-            <div class="sw-metric-sub">Expected Fill Rate: <strong style="color: #172033;">{prob_res.expected_fill_rate_pct:.1f}%</strong></div>
-        </div>
-        """, unsafe_allow_html=True)
+        is_elevated = prob_res.stockout_probability_pct > 20
+        render_kpi_card(
+            label="Tail Stockout Risk",
+            value=f"{prob_res.stockout_probability_pct:.1f}%",
+            subtitle=f"Expected Fill Rate: {prob_res.expected_fill_rate_pct:.1f}%",
+            icon="🛡️",
+            tone="danger" if is_elevated else "success",
+            badge_text="Elevated" if is_elevated else "Low Risk",
+            badge_tone="danger" if is_elevated else "success",
+            value_color=THEME["danger"] if is_elevated else THEME["success"],
+        )
 
     with c4:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">7-Day Projected Sales</div>
-            <div class="sw-metric-val">~{seven_day_demand:,.0f} <span style="font-size: 1rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">LightGBM Q50 median demand</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="7-Day Projected Sales",
+            value=f"~{seven_day_demand:,.0f}",
+            unit="units",
+            subtitle="LightGBM Q50 median demand",
+            icon="📈",
+            tone="accent",
+            badge_text="7D Forecast",
+            badge_tone="accent",
+        )
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    action_card_class = "sw-card-highlight"
-    action_title = "PROCUREMENT DECISION ADVICE"
-    action_headline = prob_res.risk_urgency_tier
-    action_desc = prob_res.detailed_explanation
-
+    advice_border = THEME[inv_status_tone]
     st.markdown(f"""
-    <div class="{action_card_class}">
-        <div class="sw-action-title">{action_title}</div>
-        <div class="sw-action-main">{action_headline}</div>
-        <div class="sw-action-desc">{action_desc}</div>
+    <div class="saas-advice-card" style="border-left-color: {advice_border};">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div class="saas-advice-eyebrow">Procurement Decision Advice</div>
+            {render_badge(inv_status_label, tone=inv_status_tone)}
+        </div>
+        <div class="saas-advice-title">{prob_res.risk_urgency_tier}</div>
+        <div class="saas-advice-desc">{prob_res.detailed_explanation}</div>
     </div>
     """, unsafe_allow_html=True)
 
-    btn_col1, btn_col2, _ = st.columns([2, 2, 4])
+    btn_col1, btn_col2, _ = st.columns([2.2, 2.2, 3.6])
     with btn_col1:
         if st.button("Generate Purchase Order (PO) →", type="primary", use_container_width=True):
             st.session_state.nav_page = "Order Suggestions & PO"
@@ -960,10 +456,11 @@ if st.session_state.nav_page == "Home":
             st.session_state.nav_page = "Inventory & Risk"
             st.rerun()
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    st.markdown("### Probabilistic Multi-Step Demand Projection")
-    st.caption("Green depicts observed store transactions; blue illustrates upcoming probabilistic quantile uncertainty bands [Q10 to Q90].")
+    render_section_header(
+        title="Probabilistic Multi-Step Demand Projection",
+        subtitle="Teal depicts observed store transactions; blue illustrates upcoming probabilistic quantile uncertainty bands [Q10 to Q90].",
+        right_badge="LightGBM Quantile",
+    )
 
     hist_tail = df[(df["store_nbr"] == sel_store) & (df["family"] == sel_family)].sort_values("date").tail(21)
     fc_preview = fc_df.iloc[:7]
@@ -974,13 +471,13 @@ if st.session_state.nav_page == "Home":
         y=hist_tail["sales"],
         mode="lines",
         name="Observed Store Sales",
-        line=dict(color="#20A477", width=2.2),
+        line=dict(color=THEME["success"], width=2.4),
     ))
     fig_prev.add_trace(go.Scatter(
         x=pd.concat([fc_preview["date"], fc_preview["date"][::-1]]),
         y=pd.concat([fc_preview["pred_q90"], fc_preview["pred_q10"][::-1]]),
         fill="toself",
-        fillcolor="rgba(52, 120, 246, 0.10)",
+        fillcolor="rgba(59, 130, 246, 0.12)",
         line=dict(color="rgba(0,0,0,0)"),
         name="80% Prediction Interval [Q10, Q90]",
         hoverinfo="skip",
@@ -990,20 +487,10 @@ if st.session_state.nav_page == "Home":
         y=fc_preview["pred_q50"],
         mode="lines+markers",
         name="Median Forecast (Q50)",
-        line=dict(color="#3478F6", width=2.5),
-        marker=dict(size=6, color="#3478F6"),
+        line=dict(color=THEME["accent"], width=2.6),
+        marker=dict(size=6, color=THEME["accent"]),
     ))
-    fig_prev.update_layout(
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        margin=dict(l=10, r=10, t=10, b=10),
-        height=320,
-        hovermode="x unified",
-        font=dict(family="Inter, sans-serif", color="#64748B"),
-        xaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, tickfont=dict(color="#64748B", size=11)),
-        yaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Daily Units", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color="#475569", size=11)),
-    )
+    style_plotly_figure(fig_prev, y_title="Daily Units", height=340)
     st.plotly_chart(fig_prev, use_container_width=True)
 
 
@@ -1012,58 +499,79 @@ if st.session_state.nav_page == "Home":
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Inventory & Risk":
-    st.markdown('<div class="sw-page-title">Probabilistic Inventory Register & Tail-Risk Analytics</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Quantify tail stockout probabilities, expected shortage, and overstock exposure under probabilistic demand.</div>', unsafe_allow_html=True)
+    render_top_bar(
+        title="Probabilistic Inventory Register & Tail-Risk Analytics",
+        subtitle="Quantify tail stockout probabilities, expected shortage, and overstock exposure under probabilistic demand.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
     st.markdown(f"""
-    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
+    <div class="saas-context-strip">
         <div>
-            <span style="color: #64748B;">Evaluating Product Category:</span> 
-            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
+            <span style="color: {THEME['text_muted']};">Evaluating Product Category:</span> 
+            <strong>Store {sel_store}</strong> — <strong style="color: {THEME['primary']};">{sel_family}</strong>
         </div>
-        <div style="color: #64748B; font-size: 0.82rem;">
-            Lead Time: <strong style="color: #172033;">{st.session_state.lead_time} Days</strong> | Review Cycle: <strong style="color: #172033;">{st.session_state.review_period} Days</strong>
+        <div style="color: {THEME['text_muted']}; font-size: 0.82rem;">
+            Lead Time: <strong>{st.session_state.lead_time} Days</strong> &nbsp;|&nbsp; Review Cycle: <strong>{st.session_state.review_period} Days</strong>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     r1, r2, r3, r4 = st.columns(4)
     with r1:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Stockout Probability</div>
-            <div class="sw-metric-val" style="color: {'#E45B63' if prob_res.stockout_probability_pct > 20 else '#20A477'};">{prob_res.stockout_probability_pct:.1f}%</div>
-            <div class="sw-metric-sub">P(Demand > Net Position)</div>
-        </div>
-        """, unsafe_allow_html=True)
+        is_elevated = prob_res.stockout_probability_pct > 20
+        render_kpi_card(
+            label="Stockout Probability",
+            value=f"{prob_res.stockout_probability_pct:.1f}%",
+            subtitle="P(Demand > Net Position)",
+            icon="⚠️",
+            tone="danger" if is_elevated else "success",
+            badge_text="High Risk" if is_elevated else "Within Target",
+            badge_tone="danger" if is_elevated else "success",
+            value_color=THEME["danger"] if is_elevated else THEME["success"],
+        )
     with r2:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Expected Fill Rate</div>
-            <div class="sw-metric-val">{prob_res.expected_fill_rate_pct:.1f}%</div>
-            <div class="sw-metric-sub">Expected demand satisfied</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Expected Fill Rate",
+            value=f"{prob_res.expected_fill_rate_pct:.1f}%",
+            subtitle="Expected demand satisfied",
+            icon="✅",
+            tone="success",
+            badge_text=f"Target {int(st.session_state.service_level * 100)}%",
+            badge_tone="muted",
+        )
     with r3:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Dynamic Reorder Point (s)</div>
-            <div class="sw-metric-val">{prob_res.reorder_point_s:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">Lead time demand + buffer</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Dynamic Reorder Point (s)",
+            value=f"{prob_res.reorder_point_s:.0f}",
+            unit="units",
+            subtitle="Lead time demand + buffer",
+            icon="🔔",
+            tone="warning",
+            badge_text="Trigger Line",
+            badge_tone="warning",
+        )
     with r4:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Target Level (S)</div>
-            <div class="sw-metric-val" style="color: #3478F6;">{prob_res.target_level_S:.0f} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">Horizon demand + Safety stock ({prob_res.safety_stock}u)</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Target Level (S)",
+            value=f"{prob_res.target_level_S:.0f}",
+            unit="units",
+            subtitle=f"Horizon demand + Safety stock ({prob_res.safety_stock}u)",
+            icon="🎯",
+            tone="accent",
+            badge_text=f"SS: {prob_res.safety_stock}u",
+            badge_tone="accent",
+            value_color=THEME["primary"],
+        )
 
-    st.markdown("<br>", unsafe_allow_html=True)
-
-    st.markdown("### Planning Parameters & Cost Factors")
+    render_section_header(
+        title="Planning Parameters & Cost Factors",
+        subtitle="Adjust physical stock, supplier lead time, and service level targets to recalculate probabilistic risk.",
+    )
     with st.form("inventory_form"):
         col_s1, col_s2, col_s3 = st.columns(3)
         with col_s1:
@@ -1125,31 +633,41 @@ elif st.session_state.nav_page == "Inventory & Risk":
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Order Suggestions & PO":
-    st.markdown('<div class="sw-page-title">Order Suggestions & Supplier PO Generator</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Algorithmic replenishment transformed into commercial, supplier-ready purchase orders.</div>', unsafe_allow_html=True)
+    render_top_bar(
+        title="Order Suggestions & Supplier PO Generator",
+        subtitle="Algorithmic replenishment transformed into commercial, supplier-ready purchase orders.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
     order_qty = prob_res.recommended_order_quantity
-    
+    po_badge = render_badge("PO Recommended" if order_qty > 0 else "Stock Adequate", tone="warning" if order_qty > 0 else "success")
+    po_border = THEME["warning"] if order_qty > 0 else THEME["success"]
+
     st.markdown(f"""
-    <div class="sw-card-highlight">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <div class="saas-advice-card" style="border-left-color: {po_border};">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem;">
             <div>
-                <div class="sw-action-title">ALGORITHMIC REORDER RECOMMENDATION FOR {sel_family}</div>
-                <div style="font-size: 2.5rem; font-weight: 700; color: #3478F6; line-height: 1.1; letter-spacing: -0.02em;">
-                    {order_qty:,.0f} <span style="font-size: 1.15rem; font-weight: 500; color: #64748B;">units</span>
+                <div class="saas-advice-eyebrow">Algorithmic Reorder Recommendation for {sel_family}</div>
+                <div style="font-size: 2.25rem; font-weight: 800; color: {THEME['primary']}; line-height: 1.1; font-variant-numeric: tabular-nums;">
+                    {order_qty:,.0f} <span style="font-size: 1rem; font-weight: 500; color: {THEME['text_muted']};">units</span>
                 </div>
             </div>
-            <span class="{'sw-badge-green' if order_qty > 0 else 'sw-badge-blue'}" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">
-                { 'PO Recommended' if order_qty > 0 else 'Stock Adequate' }
-            </span>
+            {po_badge}
         </div>
-        <div style="font-size: 0.92rem; color: #475569; margin-top: 0.8rem; line-height: 1.5;">
-            Dynamic Reorder Point <em>s</em> = <strong style="color: #172033;">{prob_res.reorder_point_s:.0f} units</strong>. Target level <em>S</em> = <strong style="color: #172033;">{prob_res.target_level_S:.0f} units</strong>. Current position is <strong style="color: #172033;">{prob_res.net_inventory_position:.0f} units</strong>.
+        <div class="saas-advice-desc" style="margin-top: 0.75rem;">
+            Dynamic Reorder Point <em>s</em> = <strong>{prob_res.reorder_point_s:.0f} units</strong> &nbsp;|&nbsp; Target level <em>S</em> = <strong>{prob_res.target_level_S:.0f} units</strong> &nbsp;|&nbsp; Current net position is <strong>{prob_res.net_inventory_position:.0f} units</strong>.
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("### Commercial Procurement Constraints")
+    render_section_header(
+        title="Commercial Procurement Constraints",
+        subtitle="Configure distributor case-pack rounding, minimum order quantities, and wholesale unit pricing.",
+    )
     with st.expander("⚙️ Distributor & Packaging Configuration", expanded=True):
         po_c1, po_c2, po_c3, po_c4 = st.columns(4)
         with po_c1:
@@ -1178,44 +696,50 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
     po = create_purchase_order(store_nbr=sel_store, replenishment_items=[po_item_dict], supplier=supplier)
     po_item = po.items[0]
 
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### Official Purchase Order Preview")
+    render_section_header(
+        title="Official Purchase Order Preview",
+        subtitle=f"PO #{po.po_number} prepared for {sup_name}.",
+        right_badge=f"Lead: {st.session_state.lead_time}d",
+    )
 
     m1, m2, m3, m4 = st.columns(4)
     with m1:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Cases Ordered</div>
-            <div class="sw-metric-val">{po_item.cases_ordered:,} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">cases</span></div>
-            <div class="sw-metric-sub">{pack_size} units per case</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Cases Ordered",
+            value=f"{po_item.cases_ordered:,}",
+            unit="cases",
+            subtitle=f"{pack_size} units per case",
+            icon="📦",
+            tone="primary",
+        )
     with m2:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Final Units Transmitted</div>
-            <div class="sw-metric-val">{po_item.rounded_units:,} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">units</span></div>
-            <div class="sw-metric-sub">MOQ: {moq} units enforced</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Final Units Transmitted",
+            value=f"{po_item.rounded_units:,}",
+            unit="units",
+            subtitle=f"MOQ: {moq} units enforced",
+            icon="📋",
+            tone="accent",
+        )
     with m3:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Total Purchase Valuation</div>
-            <div class="sw-metric-val">${po.total_cost:,.2f}</div>
-            <div class="sw-metric-sub">${unit_cost:.2f} per unit wholesale</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Total Purchase Valuation",
+            value=f"${po.total_cost:,.2f}",
+            subtitle=f"${unit_cost:.2f} per unit wholesale",
+            icon="💵",
+            tone="success",
+        )
     with m4:
-        st.markdown(f"""
-        <div class="sw-metric-box">
-            <div class="sw-metric-label">Expected Delivery ETA</div>
-            <div class="sw-metric-val" style="font-size: 1.4rem; color: #3478F6;">{po_item.expected_delivery_date}</div>
-            <div class="sw-metric-sub">{st.session_state.lead_time} days supplier lead time</div>
-        </div>
-        """, unsafe_allow_html=True)
+        render_kpi_card(
+            label="Expected Delivery ETA",
+            value=f"{po_item.expected_delivery_date}",
+            subtitle=f"{st.session_state.lead_time} days supplier lead time",
+            icon="🚚",
+            tone="warning",
+            value_color=THEME["primary"],
+        )
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
     po_df = export_po_to_dataframe(po)
     st.dataframe(po_df, hide_index=True, use_container_width=True)
@@ -1247,8 +771,15 @@ elif st.session_state.nav_page == "Order Suggestions & PO":
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Custom Store Upload":
-    st.markdown('<div class="sw-page-title">Custom Store / Merchant POS Ingestion</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Upload your own Point-of-Sale (POS) or inventory CSV/Excel exports for automated forecasting and replenishment planning.</div>', unsafe_allow_html=True)
+    render_top_bar(
+        title="Custom Store / Merchant POS Ingestion",
+        subtitle="Upload your own Point-of-Sale (POS) or inventory CSV/Excel exports for automated forecasting and replenishment planning.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
     uploaded_file = st.file_uploader(
         "Upload Sales / Transaction File (.csv, .xlsx)",
@@ -1261,47 +792,55 @@ elif st.session_state.nav_page == "Custom Store Upload":
             raw_bytes = uploaded_file.read()
             reg_df, report = ingest_merchant_dataset(io.BytesIO(raw_bytes), file_format=fmt)
 
-            st.markdown("### Ingestion & Data Health Audit")
+            render_section_header(
+                title="Ingestion & Data Health Audit",
+                subtitle="Automated schema detection, date continuity checks, and sparsity profiling.",
+                right_badge="Validated" if report.is_valid else "Needs Review",
+            )
             h1, h2, h3, h4 = st.columns(4)
             with h1:
-                status_color = "sw-badge-green" if report.is_valid else "sw-badge-orange"
-                st.markdown(f"""
-                <div class="sw-metric-box">
-                    <div class="sw-metric-label">Pipeline Status</div>
-                    <div style="margin-top:0.3rem;"><span class="{status_color}">{'Validated' if report.is_valid else 'Failed'}</span></div>
-                    <div class="sw-metric-sub">{report.status_message}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                render_kpi_card(
+                    label="Pipeline Status",
+                    value="Validated" if report.is_valid else "Failed",
+                    subtitle=report.status_message,
+                    icon="🛡️",
+                    tone="success" if report.is_valid else "warning",
+                    badge_text="Ready" if report.is_valid else "Warning",
+                    badge_tone="success" if report.is_valid else "warning",
+                    value_color=THEME["success"] if report.is_valid else THEME["warning"],
+                )
             with h2:
-                st.markdown(f"""
-                <div class="sw-metric-box">
-                    <div class="sw-metric-label">Timeline Span</div>
-                    <div class="sw-metric-val">{report.total_days} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">days</span></div>
-                    <div class="sw-metric-sub">{report.min_date} to {report.max_date}</div>
-                </div>
-                """, unsafe_allow_html=True)
+                render_kpi_card(
+                    label="Timeline Span",
+                    value=f"{report.total_days}",
+                    unit="days",
+                    subtitle=f"{report.min_date} to {report.max_date}",
+                    icon="📅",
+                    tone="accent",
+                )
             with h3:
-                st.markdown(f"""
-                <div class="sw-metric-box">
-                    <div class="sw-metric-label">Categories / Stores</div>
-                    <div class="sw-metric-val">{report.family_count} <span style="font-size: 0.9rem; font-weight: 500; color: #64748B;">items</span></div>
-                    <div class="sw-metric-sub">Across {report.store_count} store location(s)</div>
-                </div>
-                """, unsafe_allow_html=True)
+                render_kpi_card(
+                    label="Categories / Stores",
+                    value=f"{report.family_count}",
+                    unit="items",
+                    subtitle=f"Across {report.store_count} store location(s)",
+                    icon="🏬",
+                    tone="primary",
+                )
             with h4:
-                st.markdown(f"""
-                <div class="sw-metric-box">
-                    <div class="sw-metric-label">Zero-Sales Ratio</div>
-                    <div class="sw-metric-val">{report.zero_sales_pct*100:.1f}%</div>
-                    <div class="sw-metric-sub">Intermittent demand factor</div>
-                </div>
-                """, unsafe_allow_html=True)
+                render_kpi_card(
+                    label="Zero-Sales Ratio",
+                    value=f"{report.zero_sales_pct*100:.1f}%",
+                    subtitle="Intermittent demand factor",
+                    icon="📊",
+                    tone="warning" if report.zero_sales_pct > 0.3 else "success",
+                )
 
             if report.warnings:
                 for w in report.warnings:
                     st.warning(f"Auditor Note: {w}")
 
-            st.markdown("### Regularized Merchant Dataset Preview")
+            render_section_header(title="Regularized Merchant Dataset Preview")
             st.dataframe(reg_df.head(20), use_container_width=True)
 
         except Exception as e:
@@ -1311,27 +850,28 @@ elif st.session_state.nav_page == "Custom Store Upload":
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 8: Sales Trends
+# SCREEN 5: Sales Trends
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Sales Trends":
-    st.markdown('<div class="sw-page-title">Sales Trends & Historical Volume</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Analyze historical demand patterns and upcoming multi-day forecasts.</div>', unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div style="background-color: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-        <div>
-            <span style="color: #64748B;">Viewing:</span>
-            <strong style="color: #172033;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
-        </div>
-        <div style="color: #64748B; font-size: 0.82rem;">
-            Last <strong style="color: #172033;">60 days</strong> observed + <strong style="color: #3478F6;">7-day</strong> AI forecast
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    render_top_bar(
+        title="Sales Trends & Historical Volume",
+        subtitle="Analyze historical demand patterns and upcoming multi-day probabilistic forecasts.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
     series_df = df[(df["store_nbr"] == sel_store) & (df["family"] == sel_family)].sort_values("date")
     hist_view = series_df.tail(60)
+
+    render_section_header(
+        title=f"60-Day Observed Sales & 7-Day Forecast — Store {sel_store} · {sel_family}",
+        subtitle="Historical daily unit volume paired with 80% prediction interval [Q10, Q90].",
+        right_badge="60D + 7D",
+    )
 
     fig_trends = go.Figure()
     fig_trends.add_trace(go.Scatter(
@@ -1339,13 +879,13 @@ elif st.session_state.nav_page == "Sales Trends":
         y=hist_view["sales"],
         mode="lines",
         name="Observed Store Sales",
-        line=dict(color="#20A477", width=2.2),
+        line=dict(color=THEME["success"], width=2.4),
     ))
     fig_trends.add_trace(go.Scatter(
         x=pd.concat([fc_df["date"][:7], fc_df["date"][:7][::-1]]),
         y=pd.concat([fc_df["pred_q90"][:7], fc_df["pred_q10"][:7][::-1]]),
         fill="toself",
-        fillcolor="rgba(52, 120, 246, 0.10)",
+        fillcolor="rgba(59, 130, 246, 0.12)",
         line=dict(color="rgba(0,0,0,0)"),
         name="80% Prediction Interval [Q10, Q90]",
         hoverinfo="skip",
@@ -1355,21 +895,11 @@ elif st.session_state.nav_page == "Sales Trends":
         y=fc_df["pred_q50"][:7],
         mode="lines+markers",
         name="Median Forecast (Q50)",
-        line=dict(color="#3478F6", width=2.6),
-        marker=dict(size=6, color="#3478F6"),
+        line=dict(color=THEME["accent"], width=2.6),
+        marker=dict(size=6, color=THEME["accent"]),
     ))
 
-    fig_trends.update_layout(
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        margin=dict(l=10, r=10, t=10, b=10),
-        height=380,
-        hovermode="x unified",
-        font=dict(family="Inter, sans-serif", color="#64748B"),
-        xaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Date", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
-        yaxis=dict(showgrid=True, gridcolor="#F1F5F9", zeroline=False, title="Units Sold", titlefont=dict(color="#64748B", size=12), tickfont=dict(color="#64748B", size=11)),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color="#475569", size=11)),
-    )
+    style_plotly_figure(fig_trends, y_title="Units Sold", x_title="Date", height=400)
     st.plotly_chart(fig_trends, use_container_width=True)
 
 
@@ -1378,22 +908,20 @@ elif st.session_state.nav_page == "Sales Trends":
 # ══════════════════════════════════════════════════════════════════════════════
 
 elif st.session_state.nav_page == "Settings & API Microservice":
-    st.markdown('<div class="sw-page-title">Settings & REST API Integration</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sw-page-subtitle">Configure application settings and integrate with external ERP/POS systems via FastAPI.</div>', unsafe_allow_html=True)
+    render_top_bar(
+        title="Settings & REST API Integration",
+        subtitle="Configure application settings and integrate with external ERP/POS systems via FastAPI.",
+        store_nbr=sel_store,
+        family=sel_family,
+        status_text=inv_status_label,
+        status_tone=inv_status_tone,
+        horizon_days=prob_res.protection_horizon_H,
+    )
 
-    # Current selection info banner
-    st.markdown(f"""
-    <div style="background-color: #EFF6FF; border: 1px solid #DBEAFE; border-radius: 10px; padding: 0.85rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 2px rgba(52, 120, 246, 0.05);">
-        <div>
-            <span style="color: #3478F6; font-weight: 600;">ℹ️ Current Active Selection:</span>
-            <strong style="color: #172033; margin-left: 0.4rem;">Store {sel_store}</strong> — <strong style="color: #3478F6;">{sel_family}</strong>
-        </div>
-        <div style="color: #64748B; font-size: 0.82rem;">
-            Use dropdowns below to change the active store &amp; product
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+    render_section_header(
+        title="Target Store & Category Configuration",
+        subtitle="Synchronize the active store and product family across all dashboard views.",
+    )
     with st.form("settings_form"):
         col_c1, col_c2 = st.columns(2)
         with col_c1:
@@ -1415,11 +943,14 @@ elif st.session_state.nav_page == "Settings & API Microservice":
             st.session_state.sel_family = sel_fm
             st.session_state.sidebar_store_picker = sel_st
             st.session_state.sidebar_family_picker = sel_fm
-            st.success("✅ Target store and category updated!")
+            st.success("Target store and category updated!")
             st.rerun()
 
-    st.markdown("---")
-    st.markdown("### Production REST API Microservice (`api.py`)")
+    render_section_header(
+        title="Production REST API Microservice (api.py)",
+        subtitle="FastAPI endpoints for real-time forecasting, probabilistic inventory, and PO automation.",
+        right_badge="FastAPI",
+    )
 
     api_t1, api_t2, api_t3 = st.tabs(["Endpoints Summary", "Example cURL Commands", "Model Retrain"])
     with api_t1:

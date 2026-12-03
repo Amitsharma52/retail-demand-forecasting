@@ -224,7 +224,7 @@ df, meta, data_source = load_active_dataset()
 # ══════════════════════════════════════════════════════════════════════════════
 
 if "nav_page" not in st.session_state or st.session_state.nav_page not in [
-    "Home", "Inventory & Risk", "Order Suggestions & PO", "Custom Store Upload", "Sales Trends", "Settings & API Microservice"
+    "Home", "Inventory & Risk", "Order Suggestions & PO", "Custom Store Upload", "Sales Trends"
 ]:
     st.session_state.nav_page = "Home"
 
@@ -282,7 +282,6 @@ with st.sidebar:
         "Order Suggestions & PO",
         "Custom Store Upload",
         "Sales Trends",
-        "Settings & API Microservice",
     ]
     
     def nav_format(opt):
@@ -292,7 +291,6 @@ with st.sidebar:
             "Order Suggestions & PO": "📋  Order Suggestions & PO",
             "Custom Store Upload": "📂  Custom Store Upload",
             "Sales Trends": "📈  Sales Trends",
-            "Settings & API Microservice": "⚙️  Settings",
         }
         return icons.get(opt, opt)
 
@@ -980,47 +978,3 @@ elif st.session_state.nav_page == "Sales Trends":
 
     style_plotly_figure(fig_trends, y_title="Units Sold", x_title="Date", height=400)
     st.plotly_chart(fig_trends, use_container_width=True)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# SCREEN 6: Settings & REST API Microservice
-# ══════════════════════════════════════════════════════════════════════════════
-
-elif st.session_state.nav_page == "Settings & API Microservice":
-    render_top_bar(
-        title="Settings",
-        subtitle="Configure active store and product category across the dashboard.",
-        store_nbr=sel_store,
-        family=sel_family,
-        status_text=inv_status_label,
-        status_tone=inv_status_tone,
-        horizon_days=prob_res.protection_horizon_H,
-    )
-
-    render_section_header(
-        title="Target Store & Category Configuration",
-        subtitle="Synchronize the active store and product family across all dashboard views.",
-    )
-    with st.form("settings_form"):
-        col_c1, col_c2 = st.columns(2)
-        with col_c1:
-            sel_st = st.selectbox(
-                "Select Store Location",
-                options=stores,
-                index=stores.index(st.session_state.sel_store) if st.session_state.sel_store in stores else 0,
-            )
-        with col_c2:
-            sel_fm = st.selectbox(
-                "Select Product Category",
-                options=families,
-                index=families.index(st.session_state.sel_family) if st.session_state.sel_family in families else 0,
-            )
-
-        save_btn = st.form_submit_button("Apply Selection", type="primary")
-        if save_btn:
-            st.session_state.sel_store = sel_st
-            st.session_state.sel_family = sel_fm
-            st.session_state.sidebar_store_picker = sel_st
-            st.session_state.sidebar_family_picker = sel_fm
-            st.success("Target store and category updated!")
-            st.rerun()

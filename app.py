@@ -292,7 +292,7 @@ with st.sidebar:
             "Order Suggestions & PO": "📋  Order Suggestions & PO",
             "Custom Store Upload": "📂  Custom Store Upload",
             "Sales Trends": "📈  Sales Trends",
-            "Settings & API Microservice": "⚙️  Settings & REST API",
+            "Settings & API Microservice": "⚙️  Settings",
         }
         return icons.get(opt, opt)
 
@@ -988,8 +988,8 @@ elif st.session_state.nav_page == "Sales Trends":
 
 elif st.session_state.nav_page == "Settings & API Microservice":
     render_top_bar(
-        title="Settings & REST API Integration",
-        subtitle="Configure application settings and integrate with external ERP/POS systems via FastAPI.",
+        title="Settings & Model Management",
+        subtitle="Configure active store, product category, and forecasting model updates.",
         store_nbr=sel_store,
         family=sel_family,
         status_text=inv_status_label,
@@ -1026,39 +1026,22 @@ elif st.session_state.nav_page == "Settings & API Microservice":
             st.rerun()
 
     render_section_header(
-        title="Production REST API Microservice (api.py)",
-        subtitle="FastAPI endpoints for real-time forecasting, probabilistic inventory, and PO automation.",
-        right_badge="FastAPI",
+        title="Forecasting Model Management",
+        subtitle="Retrain LightGBM quantile models across historical store and category records.",
     )
-
-    api_t1, api_t2, api_t3 = st.tabs(["Endpoints Summary", "Example cURL Commands", "Model Retrain"])
-    with api_t1:
-        st.markdown("""
-        | HTTP Method | Endpoint | Description |
-        | :--- | :--- | :--- |
-        | `GET` | `/health` | Service health status and uptime |
-        | `GET` | `/catalog` | Available stores and product family catalogs |
-        | `GET` | `/segmentation` | ABC-XYZ product portfolio 9-box classification |
-        | `POST` | `/forecast` | Probabilistic multi-day quantile demand predictions |
-        | `POST` | `/ensemble-forecast` | Multi-model hybrid ensemble (LightGBM/XGB/CatBoost) |
-        | `POST` | `/replenishment` | Replenishment recommendation ($S, Q$) and stockout risk |
-        | `POST` | `/probabilistic-replenishment` | Tail stockout probability, expected fill rate & excess units |
-        | `POST` | `/drift-audit` | Population Stability Index (PSI) and covariate drift audit |
-        | `POST` | `/purchase-order` | Generates supplier PO with pack rounding & MOQ constraints |
-        | `POST` | `/simulate` | Historical discrete-event policy financial backtesting |
-        """)
-    with api_t2:
-        st.markdown("##### Query Probabilistic Replenishment via cURL:")
-        st.code("""curl -X POST "http://localhost:8000/probabilistic-replenishment" \\
-  -H "Content-Type: application/json" \\
-  -d '{"store_nbr": 3, "family": "BEVERAGES", "on_hand": 85, "review_period": 7, "lead_time": 3, "target_service_level": 0.95}'""", language="bash")
-        st.markdown("##### Run Statistical Drift Audit:")
-        st.code("""curl -X POST "http://localhost:8000/drift-audit" """, language="bash")
-    with api_t3:
-        st.markdown("Retrain LightGBM forecasting models across all historical store categories:")
-        if st.button("Retrain Models Now"):
-            with st.spinner("Retraining LightGBM quantile models..."):
-                run_training_pipeline(df)
-                st.cache_resource.clear()
-                st.success("Models retrained and refreshed successfully!")
-                st.rerun()
+    st.markdown("""
+    <div class="saas-card">
+        <div style="font-size: 0.9rem; color: #172033; font-weight: 600; margin-bottom: 0.25rem;">
+            Retrain Demand Forecasting Models
+        </div>
+        <div style="font-size: 0.84rem; color: #718096;">
+            Use this when new historical sales data has been added and you want to refresh the Q10, Q50, and Q90 forecast models.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+    if st.button("Retrain Models Now", type="primary"):
+        with st.spinner("Retraining LightGBM quantile models..."):
+            run_training_pipeline(df)
+            st.cache_resource.clear()
+            st.success("Models retrained and refreshed successfully!")
+            st.rerun()
